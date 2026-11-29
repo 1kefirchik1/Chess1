@@ -13,10 +13,10 @@
 <style>
 /* Приложение для разбора партий: верхняя панель, доска с полосой оценки, нижняя панель действий */
 :root{--bg:#eef1f4;--card:#fff;--ink:#182230;--mut:#556376;--line:#d5dce5;--acc:#1769c2;--accink:#fff;--soft:#e0edfa;--panel:#fff;
- --sql:#ebecd0;--sqd:#779556;--mark:#f0d256;--good:#177245;--warn:#865800;--bad:#b32d26;--brill:#00797a;--mist:#a8480c;--wp:#fff;--wps:#14202f;--bp:#222b38;--bps:#07090d;--bdet:#cbd6e4;
+ --sql:#ebecd0;--sqd:#779556;--mark:#f0d256;--good:#177245;--warn:#865800;--bad:#b32d26;--brill:#00797a;--mist:#a8480c;--miss:#96307a;--wp:#fff;--wps:#14202f;--bp:#222b38;--bps:#07090d;--bdet:#cbd6e4;
  --disp:'Unbounded',system-ui,sans-serif;--body:'Manrope',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-app="light"]){--bg:#0e0f10;--card:#1e1f21;--panel:#171819;--ink:#ececec;--mut:#a4a6aa;--line:#303236;--acc:#4f93f7;--accink:#06101f;--soft:#1d314f;--good:#5ccf8f;--warn:#e9b44c;--bad:#ff7b72;--brill:#35d0cf;--mist:#ff9a57;color-scheme:dark}}
-:root[data-theme="dark"]:not([data-app="light"]),:root[data-app="dark"]{--bg:#0e0f10;--card:#1e1f21;--panel:#171819;--ink:#ececec;--mut:#a4a6aa;--line:#303236;--acc:#4f93f7;--accink:#06101f;--soft:#1d314f;--good:#5ccf8f;--warn:#e9b44c;--bad:#ff7b72;--brill:#35d0cf;--mist:#ff9a57;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-app="light"]){--bg:#0e0f10;--card:#1e1f21;--panel:#171819;--ink:#ececec;--mut:#a4a6aa;--line:#303236;--acc:#4f93f7;--accink:#06101f;--soft:#1d314f;--good:#5ccf8f;--warn:#e9b44c;--bad:#ff7b72;--brill:#35d0cf;--mist:#ff9a57;--miss:#f18fd2;color-scheme:dark}}
+:root[data-theme="dark"]:not([data-app="light"]),:root[data-app="dark"]{--bg:#0e0f10;--card:#1e1f21;--panel:#171819;--ink:#ececec;--mut:#a4a6aa;--line:#303236;--acc:#4f93f7;--accink:#06101f;--soft:#1d314f;--good:#5ccf8f;--warn:#e9b44c;--bad:#ff7b72;--brill:#35d0cf;--mist:#ff9a57;--miss:#f18fd2;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
 .app{max-width:500px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(86px + env(safe-area-inset-bottom,0px))}
@@ -46,9 +46,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .mv{font-size:18px}
 .why{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}.why li{padding-left:18px;position:relative}.why li::before{content:"•";position:absolute;left:3px;color:var(--mut)}
 .why li.pro::before{content:"+";color:var(--good);font-weight:800}.why li.con::before{content:"!";left:5px;color:var(--bad);font-weight:800}
-.k-brill{--k:var(--brill)}.k-best{--k:var(--good)}.k-good{--k:var(--mut)}.k-great{--k:var(--acc)}.k-book{--k:var(--mut)}.k-inacc{--k:var(--warn)}.k-mist{--k:var(--mist)}.k-blun{--k:var(--bad)}
+.k-brill{--k:var(--brill)}.k-best{--k:var(--good)}.k-good{--k:var(--mut)}.k-great{--k:var(--acc)}.k-book{--k:var(--mut)}.k-inacc{--k:var(--warn)}.k-mist{--k:var(--mist)}.k-blun{--k:var(--bad)}.k-miss{--k:var(--miss)}
+.reason{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--k);padding-left:10px}.reason h4{margin:0}.steps{display:flex;flex-wrap:wrap;gap:8px}.steps .btn{flex:1 1 90px}.btn.dim{opacity:.45}
+.striprow{display:flex;align-items:stretch;margin-inline:-10px;background:var(--panel);border-block:1px solid var(--line)}.striprow .strip{flex:1;min-width:0;margin:0;border:0}.striprow .strip button{padding:8px 8px}.nav{flex:none;width:46px;border:0;background:none;color:var(--acc);font-size:28px;font-weight:800;line-height:1}.nav:disabled{opacity:.25}
 .chip{font-size:12px;font-weight:800;border:1.5px solid var(--k);color:var(--k);border-radius:20px;padding:1px 8px;white-space:nowrap}
-h3.k-great,h3.k-book,h3.k-brill,h3.k-best,h3.k-good,h3.k-inacc,h3.k-mist,h3.k-blun,p.k-brill{color:var(--k)}
+h3.k-great,h3.k-book,h3.k-brill,h3.k-best,h3.k-good,h3.k-inacc,h3.k-mist,h3.k-blun,h3.k-miss,p.k-brill{color:var(--k)}
 .dotk,.bdg{font-style:normal;font-weight:800;display:grid;place-items:center;border-radius:50%;background:var(--k);color:var(--bg)}.dotk{flex:none;width:30px;height:30px;font-size:13px}
 .level{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .big{font:700 32px/1.3 var(--disp);font-variant-numeric:tabular-nums}.big small{font:400 13px var(--body);color:var(--mut)}
@@ -69,11 +71,11 @@ h3.k-great,h3.k-book,h3.k-brill,h3.k-best,h3.k-good,h3.k-inacc,h3.k-mist,h3.k-bl
 .sq i{position:absolute;font:800 10px var(--body);font-style:normal;color:#111;opacity:.85;pointer-events:none}.rk{left:2px;top:0}.fl{right:2px;bottom:0}
 .bdg{position:absolute;right:-1px;top:-1px;width:50%;height:50%;font-size:11px;line-height:1;z-index:6;pointer-events:none;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}.bdg svg{width:72%;height:72%;fill:none;stroke:#fff;stroke-width:2.4}
 @keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
-.board .bdg.k-brill{background:#008c8d}.board .bdg.k-best{background:#15803d}.board .bdg.k-great{background:#2563a8}.board .bdg.k-good{background:#5d8a3a}.board .bdg.k-book{background:#8a6a48}.board .bdg.k-inacc{background:#a87000}.board .bdg.k-mist{background:#c4560f}.board .bdg.k-blun{background:#c0322a}
+.board .bdg.k-brill{background:#008c8d}.board .bdg.k-best{background:#15803d}.board .bdg.k-great{background:#2563a8}.board .bdg.k-good{background:#5d8a3a}.board .bdg.k-book{background:#8a6a48}.board .bdg.k-inacc{background:#a87000}.board .bdg.k-mist{background:#c4560f}.board .bdg.k-blun{background:#c0322a}.board .bdg.k-miss{background:#a8358a}
 .arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}.arrow{opacity:.85;color:#ee8a00}.arrow polyline{fill:none;stroke:currentColor;stroke-width:.19;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;animation:draw .35s ease-out}.arrow polygon{fill:currentColor}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .arrow circle{fill:#fff;stroke:currentColor;stroke-width:.06}.arrow text{font:800 .3px var(--body);fill:#111;text-anchor:middle}
-.arrow.brill{color:#009c9d}.arrow.best{color:#0f6fd0}.arrow.last{color:#3b6fd8;opacity:.55}.arrow.opp{color:#d3372e}.arrow.mine{color:#55585e;opacity:.7}.arrow.great{color:#2563a8}.arrow.good{color:#46702a}.arrow.book{color:#8a6a48}.arrow.inacc{color:#c28400}.arrow.mist{color:#d65f12}.arrow.blun{color:#d3372e}
+.arrow.brill{color:#009c9d}.arrow.best{color:#0f6fd0}.arrow.last{color:#3b6fd8;opacity:.55}.arrow.opp{color:#d3372e}.arrow.mine{color:#55585e;opacity:.7}.arrow.great{color:#2563a8}.arrow.good{color:#46702a}.arrow.book{color:#8a6a48}.arrow.inacc{color:#c28400}.arrow.mist{color:#d65f12}.arrow.blun{color:#d3372e}.arrow.miss{color:#a8358a}
 .pc{display:block;width:100%;height:100%;pointer-events:none;position:relative}
 .ghost{position:fixed;z-index:20;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
 .promo{position:absolute;inset:0;z-index:4;background:rgba(8,12,20,.78);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:800}
@@ -341,12 +343,16 @@ var Chess = (function () {
       var u=p.make(legal[i]);if(seen&&seen[p.key()]>=1&&s>0)s=0;p.unmake(legal[i],u);
       s+=(Math.random()-0.5)*2*L.noise;if(s>bs){bs=s;best=legal[i];}}
     return p.uci(best);}
-  function analyze(p,played,time){
-    var r=search(p,{depth:5,time:time||900});if(!r)return null;
+  /* дописывает короткий вариант ходами неглубокого расчёта, чтобы было видно, чем всё кончается */
+  function extend(p,pv,n){var q=p.clone(),out=[],i,m;for(i=0;i<pv.length&&i<n;i++){m=q.find(q.uci(pv[i]));if(!m)break;out.push(m);q.make(m);}
+    while(out.length<n&&!q.status()){var r=search(q,{depth:3,time:120});if(!r)break;out.push(r.move);q.make(r.move);}return out;}
+  function analyze(p,played,time,depth){
+    var r=search(p,{depth:depth||5,time:time||900});if(!r)return null;
     var out={engine:'own',best:p.uci(r.move),bestSan:p.san(r.move),bestScore:r.score,depth:r.depth,line:sanLine(p,r.pv,6)};
     if(played){var m=p.find(played);
       if(played===out.best){out.playedScore=r.score;out.playedLine=out.line;out.reply=r.pv[1]?uciOf(r.pv[1]):null;}
-      else{var s=scoreMove(p,m,r.depth);out.playedScore=Math.min(s.score,r.score);out.playedLine=sanLine(p,s.pv,6);out.reply=s.pv[1]?uciOf(s.pv[1]):null;}
+      else{var s=scoreMove(p,m,r.depth);out.playedScore=Math.min(s.score,r.score);out.playedLine=sanLine(p,s.pv,6);out.reply=s.pv[1]?uciOf(s.pv[1]):null;
+        if(r.score-out.playedScore>60){out.playedLine=sanLine(p,extend(p,s.pv,8),8);out.line=sanLine(p,extend(p,r.pv,8),8);}}
       out.loss=Math.max(0,r.score-out.playedScore);}
     return out;}
   function uciOf(m){return name(m.from)+name(m.to)+(m.promo?' nbrq'[m.promo-1]:'');}
@@ -1085,8 +1091,8 @@ var Coach=(function(){
   }
   function seeAfter(p,m){var u=p.make(m),g=see(p,m.to);p.unmake(m,u);return g;}
 
-  var GR={blun:{t:'Зевок',s:'??'},mist:{t:'Ошибка',s:'?'},inacc:{t:'Неточность',s:'?!'},book:{t:'Теория',s:'T'},good:{t:'Хороший ход',s:'✓'},great:{t:'Отличный ход',s:'!'},best:{t:'Лучший ход',s:'★'},brill:{t:'Брильянт',s:'!!'}};
-  var ORDER=['blun','mist','inacc','book','good','great','best','brill'];
+  var GR={miss:{t:'Упущенный шанс',s:'✕'},blun:{t:'Зевок',s:'??'},mist:{t:'Ошибка',s:'?'},inacc:{t:'Неточность',s:'?!'},book:{t:'Теория',s:'T'},good:{t:'Хороший ход',s:'✓'},great:{t:'Отличный ход',s:'!'},best:{t:'Лучший ход',s:'★'},brill:{t:'Брильянт',s:'!!'}};
+  var ORDER=['blun','mist','miss','inacc','book','good','great','best','brill'];
   /* запись хода словами для новичка */
   function words(pos,uci){var m=pos.find(uci);if(!m)return '';var f=nm(m.from),t=nm(m.to);
     if(m.flag===2)return (m.to>m.from?'короткая':'длинная')+' рокировка: король '+f+' → '+t;
@@ -1104,10 +1110,63 @@ var Coach=(function(){
     return best;}
   function classify(pos,uci,a,book){var loss=effLoss(a),m=pos.find(uci),sac=book?null:brilliant(pos,m,a.playedScore,a.bestScore,loss);
     var k=sac?'brill':(book&&loss<=90)?'book':uci===a.best?'best':loss<=20?'great':loss<=60?'good':loss<=130?'inacc':loss<=300?'mist':'blun';
+    /* ничего не отдал и позиция не хуже равной, но был куда более сильный ход: это не зевок */
+    if((k==='mist'||k==='blun')&&a.bestScore>=200&&a.playedScore>=-80&&realize(pos,a.playedLine).end>-90)k='miss';
     var bm=pos.find(a.best),bsac=bm&&brilliant(pos,bm,a.bestScore,a.bestScore,0);
     return {k:k,loss:loss,sac:sac,bestSac:bsac};}
   function plural(n,a,b,c){var x=n%100,y=n%10;return x>10&&x<20?c:y===1?a:y>1&&y<5?b:c;}
   function material(p,side){var n=0;for(var s=0;s<128;s++){if(s&136)continue;var v=p.b[s];if(v)n+=(v*side>0?1:-1)*V[Math.abs(v)];}return n;}
+  /* лучшие взятия до конца: сколько материала будет у того, кто ходит */
+  function matQ(q,alpha,beta,d,pv){pv.length=0;var st=material(q,q.turn);if(st>=beta||d>=8)return st;if(st>alpha)alpha=st;
+    var c=q.legal().filter(function(m){return m.cap||m.promo===5;});c.sort(function(a,b){return (V[b.cap]||0)*10-(V[b.piece]||0)/10-((V[a.cap]||0)*10-(V[a.piece]||0)/10);});
+    for(var i=0;i<c.length;i++){var u=q.make(c[i]),child=[],s=-matQ(q,-beta,-alpha,d+1,child);q.unmake(c[i],u);if(s>alpha){alpha=s;pv.length=0;pv.push(c[i]);Array.prototype.push.apply(pv,child);if(s>=beta)break;}}
+    return alpha;}
+  /* проигрывает вариант и доводит размены до конца: итог по материалу для того, кто ходил первым.
+     seq обрезан на ходу, после которого перевес или потеря уже очевидны */
+  function realize(pos,line){var q=pos.clone(),us=q.turn,start=material(q,us),seq=[],d=[];
+    function put(m){var uci=q.uci(m),san=q.san(m),w=words(q,uci);q.make(m);seq.push({uci:uci,san:san,words:w,cap:m.cap,promo:m.promo,mine:seq.length%2===0});d.push(material(q,us)-start);}
+    for(var i=0;i<(line||[]).length;i++){var m=q.parse(line[i]);if(!m)break;put(m);}
+    var pv=[];matQ(q,-1e9,1e9,0,pv);pv.forEach(function(x){var m=q.find(q.uci(x));if(m)put(m);});
+    var end=d.length?d[d.length-1]:0,cut=seq.length,full=seq;
+    if(Math.abs(end)>=90){var sg=end>0?1:-1,j=d.length-1;while(j>0&&d[j-1]*sg>=90)j--;while(j+1<seq.length&&seq[j+1].cap)j++;cut=j+1;end=d[j];}
+    var lost=[],got=[];seq.slice(0,cut).forEach(function(x){if(x.cap)(x.mine?got:lost).push(x.cap);});
+    return {end:end,seq:seq.slice(0,cut),full:full,lost:lost,got:got};}
+  function pieces(list){var many=['','пешки','коней','слонов','ладьи','ферзей'],n={};list.forEach(function(p){n[p]=(n[p]||0)+1;});
+    return Object.keys(n).sort(function(a,b){return b-a;}).map(function(p){var k=n[p];return k===1?ACC[p]:k+' '+(k<5?['','пешки','коня','слона','ладьи','ферзя'][p]:many[p]);}).join(' и ');}
+  function points(v){var n=Math.max(1,Math.round(Math.abs(v)/100));return n+' '+plural(n,'очко','очка','очков');}
+  function fmt(s){if(s>M-100)return 'мат в твою пользу';if(s<-M+100)return 'мат тебе';var v=(Math.abs(s)/100).toFixed(1);return (v==='0.0'?'':s>0?'+':'−')+v;}
+  function dangerPawn(p,side){var out=[];for(var s=0;s<120;s++){if(s&136)continue;if(p.b[s]===side&&p.passed(s)){var adv=side>0?7-(s>>4):(s>>4);if(adv>=5)out.push(s);}}return out;}
+  /* почему ход плохой: главное словами и вариант, который это доказывает.
+     secret — не называть лучший ход (для тренировки) */
+  function reason(pos,uci,a,secret){
+    var m=pos.find(uci);if(!m||!a||!a.playedLine)return null;
+    var P=a.playedScore,B=a.bestScore,pl=realize(pos,a.playedLine),bl=realize(pos,a.line),bm=pos.find(a.best);if(!bm)return null;
+    var loss=effLoss(a),best=ru(pos.san(bm))+' ('+words(pos,a.best)+')',q=pos.clone(),us=q.turn;q.make(m);
+    var rep=pl.full[1],reply=rep?ru(rep.san)+' ('+rep.words+')':'',t=[],R={kind:'position',text:t,seq:pl.full.slice(0,6),side:'played'},n;
+    if(P<-M+100&&B>-M+100){R.kind='mate_allowed';n=Math.max(1,Math.ceil((M+P)/2));R.seq=pl.full;
+      t.push('Этот ход разрешает мат: соперник матует в '+n+' '+plural(n,'ход','хода','ходов')+(reply?', и начинается всё с '+reply:'')+'.');}
+    else if(B>M-100&&P<M-100){R.kind='mate_missed';n=Math.max(1,Math.ceil((M-B)/2));R.seq=secret?[]:bl.full;R.side='best';
+      t.push('В позиции был форсированный мат в '+n+' '+plural(n,'ход','хода','ходов')+(secret?'.':': он начинается ходом '+best+'.')+' Твой ход этот мат выпускает.');}
+    else if(pl.end<=-90&&pl.end<=bl.end-90){R.kind='material';R.seq=pl.seq;
+      t.push('Здесь теряется материал.'+(reply?' Соперник отвечает '+reply+'.':''));
+      t.push('В этом варианте соперник забирает '+(pieces(pl.lost)||'материал')+(pl.got.length?', а ты в ответ — '+pieces(pl.got):'')+'. Итог: минус '+points(pl.end)+'.');
+      if(rep&&!rep.cap)t.push('Сразу под боем может ничего не быть: потеря случается через несколько ходов. Посмотри по шагам.');}
+    else if(bl.end>=90&&bl.end-pl.end>=90){R.kind='chance';R.seq=secret?[]:bl.seq;R.side='best';
+      t.push((pl.end>-90?'Своего ты не теряешь, но':'Кроме того,')+' упущен выигрыш материала: '+(secret?'в позиции был ход, который забирал ':'ход '+best+' давал забрать ')+(pieces(bl.got)||'материал')+(bl.lost.length?' ценой '+bl.lost.map(function(p){return ['','пешки','коня','слона','ладьи','ферзя'][p];}).join(' и '):'')+', итог: плюс '+points(bl.end)+'.');}
+    else{t.push(pl.end<=-90?'Материал здесь теряется и при лучшем ходе, но твой ход вдобавок ухудшает позицию.':'Фигуры в расчётном варианте не теряются: дело в позиции.');
+      /* про материал здесь уже сказано по всему варианту, а оценка одного хода могла бы запутать */
+      var idea=function(p){return !/^(Выигрывает материал|Размен|Уводит)/.test(p);};
+      if(rep){var r2=q.parse(rep.san),why2=r2?explain(q,r2).pros.filter(idea).slice(0,2):[];t.push('Сильнейший ответ соперника: '+reply+'.'+(why2.length?' Что он этим делает: '+why2.join(' '):'')+(rep.cap&&pl.end>-90?' Это часть размена: по материалу ты в итоге не в минусе.':''));}
+      var z=pos.clone(),checks=0;pl.full.forEach(function(x){var y=z.parse(x.san);if(!y)return;z.make(y);if(!x.mine&&z.inCheck())checks++;});
+      if(checks>1)t.push('Твой король попадает под несколько шахов.');
+      var was=dangerPawn(pos,-us).length;if(dangerPawn(z,-us).length>was)t.push('У соперника появляется опасная проходная пешка.');
+      if(!secret&&a.best!==uci){var bp=explain(pos,bm).pros.filter(idea).slice(0,2);t.push('Сильнее было '+best+'.'+(bp.length?' '+bp.join(' '):''));}}
+    if(R.side==='best'){if(P<-150&&reply)t.push('И позиция после твоего хода становится хуже: сильнейший ответ соперника — '+reply+'.');
+      if(pl.full.length>1)R.alt={kind:'position',side:'played',seq:pl.full.slice(0,6),text:['Так развивается игра после твоего хода.']};}
+    if(B<-700&&loss<=130)t.push('Позиция и без того была почти проиграна, поэтому оценка за этот ход мягкая.');
+    R.score=secret?null:'Оценка движка: после лучшего хода '+fmt(B)+', после твоего '+fmt(P)+' (в пешках; плюс — в твою пользу).';
+    R.note=a.engine!=='sf'&&R.kind==='position'?'Расчёт делал встроенный движок: в тихих позициях он может ошибаться.':null;
+    return R;}
   /* чем заканчивается расчётный вариант для того, кто ходит */
   function outcome(pos,line,score){
     if(score>M-100){var k=Math.ceil((M-score)/2);return k<=1?'Это мат.':'Ведёт к форсированному мату в '+k+' '+plural(k,'ход','хода','ходов')+'.';}
@@ -1172,7 +1231,7 @@ var Coach=(function(){
     return ['Без интернета я отвечаю только на простые вопросы: про фигуру («может ли ладья ходить?»), про угрозы, «почему этот ход?» и «что делать дальше?».'];
   }
   function flipped2(p,side){return p.turn===side?p.clone():flipped(p);}
-  return {words:words,ruText:ruText,answer:answer,ru:ru,see:see,hanging:hanging,explain:explain,advice:advice,phase:phase,PH:PH,GR:GR,ORDER:ORDER,brilliant:brilliant,classify:classify,why:why,outcome:outcome,brillWhy:brillWhy,evalWords:evalWords,plural:plural,effLoss:effLoss,tag:tag,TAGS:TAGS,estimate:estimate,rank:rank,NOM:NOM};
+  return {points:points,reason:reason,realize:realize,material:material,fmt:fmt,words:words,ruText:ruText,answer:answer,ru:ru,see:see,hanging:hanging,explain:explain,advice:advice,phase:phase,PH:PH,GR:GR,ORDER:ORDER,brilliant:brilliant,classify:classify,why:why,outcome:outcome,brillWhy:brillWhy,evalWords:evalWords,plural:plural,effLoss:effLoss,tag:tag,TAGS:TAGS,estimate:estimate,rank:rank,NOM:NOM};
 })();
 (function(){
 'use strict';
@@ -1226,10 +1285,10 @@ function sfGo(fen,go,skill,ms){return sfWait(['setoption name Skill Level value 
 function sanOf(pos,ucis,n){var q=pos.clone(),out=[];for(var i=0;i<ucis.length&&i<n;i++){var m=q.find(ucis[i]);if(!m)break;out.push(q.san(m));q.make(m);}return out;}
 function sfAnalyze(msg){var p=new Chess.Pos(msg.fen),T=msg.time||800;if(!p.legal().length)return Promise.resolve(null);
   return sfGo(msg.fen,'go movetime '+T,20,T).then(function(r){
-    var out={engine:'sf',best:r.best,bestSan:p.san(p.find(r.best)),bestScore:r.score,depth:r.depth,line:sanOf(p,r.pv.length?r.pv:[r.best],6)};
+    var out={engine:'sf',best:r.best,bestSan:p.san(p.find(r.best)),bestScore:r.score,depth:r.depth,line:sanOf(p,r.pv.length?r.pv:[r.best],10)};
     if(!msg.played)return out;
     if(msg.played===r.best){out.playedScore=r.score;out.playedLine=out.line;out.loss=0;out.reply=r.pv[1]||null;return out;}
-    return sfGo(msg.fen,'go depth '+r.depth+' searchmoves '+msg.played,20,T*3).then(function(x){out.playedScore=Math.min(x.score,r.score);out.playedLine=sanOf(p,x.pv.length?x.pv:[msg.played],6);out.reply=x.pv[1]||null;out.loss=Math.max(0,r.score-out.playedScore);return out;});});}
+    return sfGo(msg.fen,'go depth '+Math.min(r.depth,24)+' movetime '+T*4+' searchmoves '+msg.played,20,T*4).then(function(x){out.playedScore=Math.min(x.score,r.score);out.playedLine=sanOf(p,x.pv.length?x.pv:[msg.played],10);out.reply=x.pv[1]||null;out.loss=Math.max(0,r.score-out.playedScore);return out;});});}
 function viaSf(job,fallback){var run=sf.queue.then(function(){if(sf.state!=='ready')throw new Error('off');return job();});sf.queue=run.catch(function(){});
   return run.catch(function(){if(sf.state==='ready')sfFail();return fallback();});}
 function engine(msg){
@@ -1359,7 +1418,31 @@ function whyNodes(title,pos,uci,score,line,extra,bb){
     var legend=h('p',{class:'note'});legend.hidden=true;
     variant=[btn('Показать вариант стрелками',function(){bb.B.arrows(arr);legend.hidden=false;legend.textContent='Стрелки 1 и 3 — твои ходы, красная стрелка 2 — ответ соперника.';}),legend];}
   return [h('p',null,title+' ',h('b',{class:'mv'},ru(pos.san(m))),sac?[' ',chip('brill')]:null),h('p',{class:'words'},Coach.words(pos,uci)),h('h4',null,'Почему так'),extra?h('p',null,extra):null,sac?h('p',null,Coach.brillWhy(sac)):null,
-    explainNodes({pros:w.pros,cons:w.cons}),score==null?null:h('p',null,w.summary),w.line.length>1?h('p',{class:'note'},'Расчётный вариант: '+w.line.map(ru).join(' ')):null,variant];}
+    explainNodes({pros:w.pros,cons:w.cons}),score==null?null:h('p',null,w.summary),w.line.length>1?h('p',{class:'note'},'Расчётный вариант: '+w.line.slice(0,6).map(ru).join(' ')):null,variant];}
+/* показ варианта по одному ходу; show получает позицию, стрелку и текст */
+function playLine(pos,R,show,close){
+  var seq=R.seq,i=0,us=pos.turn;
+  function step(){
+    var q=pos.clone(),last=null;for(var k=0;k<i;k++){last=q.find(seq[k].uci);q.make(last);}
+    var next=i<seq.length?q.find(seq[i].uci):null,d=Coach.material(q,us)-Coach.material(pos,us),x=i?seq[i-1]:null,y=next?seq[i]:null,who=function(z){return z.mine?'ты':'соперник';};
+    var head=R.side==='best'?'Как надо было':'Что получается после твоего хода';
+    show({pos:q,last:last,arrows:[next&&{from:next.from,to:next.to,k:y.mine?(R.side==='best'?'best':'mine'):'opp'}],label:head,nodes:[
+      h('p',null,h('b',null,head+' · шаг '+i+' из '+seq.length)),
+      h('div',{class:'steps'},btn('‹ Назад',function(){if(i){i--;step();}},i?'':'dim'),next?btn('Дальше ›',function(){i++;step();},'primary'):btn('Сначала',function(){i=0;step();},'primary'),btn('Закрыть',close)),
+      x?h('p',{class:'words'},who(x)+': '+ru(x.san)+' — '+x.words):h('p',null,'Нажимай «Дальше»: стрелка показывает следующий ход, красная — ход соперника.'),
+      h('p',null,'Материал с начала разбора: '+(Math.abs(d)<90?'без изменений.':(d>0?'в твою пользу ':'против тебя ')+Coach.points(d)+'.')),
+      y?h('p',{class:'note'},'Дальше ходит '+who(y)+': '+ru(y.san)):h('p',null,h('b',null,R.text[R.kind==='material'?1:0]))]});
+  }
+  step();
+}
+var WHY={blun:'зевок',mist:'ошибка',miss:'упущенный шанс',inacc:'неточность'};
+/* блок «почему это зевок»; demo(R) открывает разбор по шагам */
+function reasonNodes(pos,uci,a,k,demo){
+  var R=Coach.reason(pos,uci,a);if(!R)return null;
+  return h('div',{class:'reason k-'+k},h('h4',null,'Почему это '+(WHY[k]||'не лучший ход')),R.text.map(function(t){return h('p',null,t);}),
+    R.seq.length>1?btn(R.side==='best'?'Показать по шагам, как надо было':'Показать по шагам, почему',function(){demo(R);},'wide'):null,R.alt?btn('Показать, что будет после твоего хода',function(){demo(R.alt);},'wide'):null,
+    h('p',{class:'note'},R.score),R.note?h('p',{class:'note'},R.note):null);
+}
 var sample=null,sampleOff=false,askBoxes=[];
 var INSTR='Ты Sora, дружелюбный шахматный тренер в обучающем приложении для телефона. Отвечай по-русски, простым языком для новичка, не длиннее 120 слов, без Markdown. Ходы пиши в русской нотации (Кр, Ф, Л, С, К) и называй поля. Сначала прямо ответь на вопрос. Проверяй утверждения по списку доступных ходов из данных приложения: если фигура может или не может ходить, скажи это точно. Если не уверен в варианте, скажи об этом и не выдумывай ходы.\n\n';
 function mobility(pos){return [1,-1].map(function(side){var q=pos.clone();if(q.turn!==side){q.turn=side;q.ep=-1;}var by={};q.legal().forEach(function(m){var k=Coach.NOM[m.piece]+' '+Chess.name(m.from);(by[k]=by[k]||[]).push(Chess.name(m.to));});
@@ -1613,7 +1696,7 @@ function playSetup(){
   draw();
 }
 function startGame(cfg){
-  G={graph:{},cp:0,show:null,me:cfg.color==='w'?1:-1,level:cfg.level,pos:new Chess.Pos(),hist:[],evals:[],pending:[],seen:{},over:null,busy:false,hint:null,msg:null,line:cfg.line||null,custom:!!cfg.line,date:new Date()};
+  G={graph:{},cp:0,show:null,view:null,redo:{},me:cfg.color==='w'?1:-1,level:cfg.level,pos:new Chess.Pos(),hist:[],evals:[],pending:[],seen:{},over:null,busy:false,hint:null,msg:null,line:cfg.line||null,custom:!!cfg.line,date:new Date()};
   G.seen[G.pos.key()]=1;
   if(cfg.line)cfg.line.m.forEach(function(x){var m=G.pos.parse(x[0]);push(m,'book');});
   G.msg=[cfg.line?'Позиция из дебюта «'+cfg.line.name+'». Играй по плану: '+cfg.line.plan[0]+'.':'Удачной партии! Борись за центр, развивай фигуры и спрячь короля.'];
@@ -1629,29 +1712,52 @@ function checkEnd(){var p=G.pos,st=p.status();if(!st&&G.seen[p.key()]>=3)st='rep
   if(st==='mate')finish(p.turn===G.me?'loss':'win','Мат.');else finish('draw',{stalemate:'Пат.',fifty:'Правило 50 ходов.',material:'Для мата не хватает фигур.',repeat:'Троекратное повторение.'}[st]);return true;}
 function playerMove(m){
   if(!G||G.over||G.busy||G.pos.turn!==G.me)return;
-  var game=G,before=G.pos.clone(),assisted=!!G.hint,ex=Coach.explain(before,m),ply=G.hist.length,rec=push(m,'me');G.hint=null;
+  var game=G,before=G.pos.clone(),ply=G.hist.length,hinted=!!G.hint,redo=!!G.redo[ply],assisted=hinted||redo,ex=Coach.explain(before,m),rec=push(m,'me');G.hint=null;G.show=null;G.view=null;
   var san=ru(rec.san);
   G.msg=[h('p',null,h('b',null,san),' — смотрю…'),explainNodes(ex)];
   var book=!game.custom&&inTheory(game.hist);
   var job=engine({type:'analyze',fen:rec.fen,played:rec.uci,time:800}).then(function(a){
-    if(!a)return;var c=Coach.classify(before,rec.uci,a,book),tg=c.loss>130?Coach.tag(before,m,a):null;
-    var ev={loss:c.loss,g:c.k,tag:tg,a:a,san:rec.san,fen:rec.fen,uci:rec.uci,phase:Coach.phase(before),assisted:assisted,n:before.full,ply:ply};rec.ev=ev;game.evals.push(ev);
+    /* ход успели отменить: он нигде не учитывается */
+    if(!a||game.hist[ply]!==rec)return;var c=Coach.classify(before,rec.uci,a,book),tg=c.loss>130?Coach.tag(before,m,a):null;
+    var ev={loss:c.loss,g:c.k,tag:tg,a:a,san:rec.san,fen:rec.fen,uci:rec.uci,phase:Coach.phase(before),assisted:assisted,hinted:hinted,redo:redo,n:before.full,ply:ply};rec.ev=ev;game.evals.push(ev);
     game.graph[ply]=a.bestScore*before.turn;game.graph[ply+1]=a.playedScore*before.turn;
     if(G!==game||game.over)return;
     game.cp=a.playedScore*before.turn;
-    if(S.comments){var nodes=[h('p',null,h('b',null,san),' ',chip(c.k)),c.sac?[h('p',null,Coach.brillWhy(c.sac)),explainNodes({pros:ex.pros,cons:[]})]:explainNodes(ex)];
-      if(c.loss>60){nodes.push(btn(c.bestSac?'Показать брильянтовый ход':'Показать лучший ход',function(){game.show={ply:ply,fen:rec.fen,uci:a.best};game.msg=whyNodes(c.bestSac?'Брильянтовый ход был:':'Лучше было:',before,a.best,a.bestScore,a.line,null,game.bb);game.msg.push(btn('Вернуться к партии',function(){game.show=null;game.msg=['Продолжаем.'];paint();}));paint();}));}
-      game.msg=nodes;}
+    if(S.comments)game.msg=gameNodes(game,rec);
     else game.msg=['Твой ход записан. Разберём после партии.'];
     paint();
   });
   G.pending.push(job);
   if(!checkEnd()){botTurn();}paint();
 }
+/* отдельные показы поверх партии: лучший ход или вариант по шагам */
+function closeShow(){G.show=null;paint();}
+function demoIn(game,fen){return function(R){playLine(new Chess.Pos(fen),R,function(st){if(G!==game)return;game.show=st;paint();},closeShow);};}
+function bestIn(game,rec,title){var ev=rec.ev,a=ev.a,p=new Chess.Pos(rec.fen);
+  var nodes=whyNodes(title,p,a.best,a.bestScore,a.line,null,game.bb);nodes.push(btn('Вернуться к партии',closeShow,'wide'));
+  game.show={pos:p,arrows:[arrowOf(p,a.best,'best')],label:'Просмотр лучшего хода',nodes:nodes};paint();}
+/* что тренер говорит о моём ходе */
+function gameNodes(game,rec){var ev=rec.ev,a=ev.a,p=new Chess.Pos(rec.fen),ex=Coach.explain(p,rec.move),c=Coach.classify(p,rec.uci,a,ev.g==='book'),bad=!!WHY[ev.g];
+  var out=[h('p',null,h('b',null,ru(rec.san)),' ',chip(ev.g))];
+  if(c.sac)out.push(h('p',null,Coach.brillWhy(c.sac)),explainNodes({pros:ex.pros,cons:[]}));
+  else if(bad){out.push(reasonNodes(p,rec.uci,a,ev.g,demoIn(game,rec.fen)));if(ex.pros.length)out.push(h('p',{class:'note'},'Плюсы у хода есть, но они не перевешивают проблему:'),explainNodes({pros:ex.pros,cons:[]}));}
+  else out.push(explainNodes(ex));
+  if(ev.loss>60)out.push(btn(c.bestSac?'Показать брильянтовый ход':'Показать лучший ход',function(){bestIn(game,rec,c.bestSac?'Брильянтовый ход был:':'Лучше было:');},'wide'));
+  return out;}
+/* позиция после хода номер k (-1 — начало партии) */
+function posAfter(game,k){return k+1<game.hist.length?new Chess.Pos(game.hist[k+1].fen):game.pos;}
+function viewNodes(game,k){
+  var back=btn(game.over?'К конечной позиции':'Вернуться к партии',function(){game.view=null;game.show=null;paint();},'wide primary');
+  if(k<0)return [h('p',null,'Начальная позиция. Листай ходы стрелками или нажимай на них.'),back];
+  var r=game.hist[k],p=new Chess.Pos(r.fen),num=p.full+(p.turn>0?'. ':'… '),mine=p.turn===game.me&&r.by!=='bot',seen=S.comments||game.over;
+  var head=h('p',null,h('b',null,num+ru(r.san)),' · '+(r.by==='book'?'ход из дебюта':mine?'твой ход':'ход соперника'));
+  if(mine&&r.ev&&seen){var n=gameNodes(game,r);n[0]=h('p',null,h('b',null,num+ru(r.san)),' · твой ход ',chip(r.ev.g));return n.concat([back]);}
+  var ex=Coach.explain(p,r.move);
+  return [head,h('p',{class:'words'},Coach.words(p,r.uci)),mine&&seen?h('p',{class:'note'},'Этот ход ещё разбирается.'):null,explainNodes(ex),mine?null:h('p',{class:'note'},'Плюсы и минусы показаны с точки зрения соперника.'),back];}
 function botTurn(){
   var game=G;if(game.over||game.pos.turn===game.me)return;game.busy=true;paint();var t=Date.now(),fen=game.pos.fen();
   engine({type:'bot',fen:fen,level:game.level,seen:game.seen}).then(function(u){
-    setTimeout(function(){if(G!==game||game.over)return;var m=game.pos.find(u);if(!m)m=game.pos.legal()[0];push(m,'bot');game.busy=false;game.show=null;checkEnd();paint();},Math.max(0,600-(Date.now()-t)));});
+    setTimeout(function(){if(G!==game||game.over)return;var m=game.pos.find(u);if(!m)m=game.pos.legal()[0];push(m,'bot');game.busy=false;checkEnd();paint();},Math.max(0,600-(Date.now()-t)));});
 }
 /* PGN всегда с английскими буквами фигур: так его читают другие программы */
 function makePgn(game){var d=game.date,two=function(n){return (n<10?'0':'')+n;},bot='Sora bot (about '+Chess.LEVELS[game.level].elo+')',res=game.over.result==='draw'?'1/2-1/2':(game.over.result==='win')===(game.me>0)?'1-0':'0-1';
@@ -1663,11 +1769,11 @@ function pgnNodes(text){var box=h('textarea',{class:'pgn',readonly:'',rows:'9','
   function manual(){box.focus();box.select();note.textContent='Скопировать само не получилось: текст выделен, выбери «Копировать».';}
   return [btn('Скопировать PGN',function(){box.hidden=false;note.textContent='';try{if(window.SoraAndroid){window.SoraAndroid.copy(text);note.textContent='PGN скопирован. Вставь его в анализ на Chess.com или Lichess.';return;}navigator.clipboard.writeText(text).then(function(){note.textContent='PGN скопирован. Вставь его в анализ на Chess.com или Lichess.';},manual);}catch(e){manual();}},'wide'),note,box];}
 function finish(result,why){
-  var game=G;game.over={result:result,why:why,report:null};game.busy=false;game.show=null;game.pgn=makePgn(game);
+  var game=G;game.over={result:result,why:why,report:null};game.busy=false;game.show=null;game.view=null;game.pgn=makePgn(game);
   Promise.all(game.pending).then(function(){
     var own=game.evals.filter(function(e){return !e.assisted;}),ev=own.filter(function(e){return e.g!=='book';}),strong=ev.length&&ev.every(function(e){return e.a.engine==='sf';}),counts={},tags={},sum=0,ph={};
     Coach.ORDER.forEach(function(k){counts[k]=0;});
-    own.forEach(function(e){counts[e.g]++;});
+    game.evals.forEach(function(e){counts[e.g]++;});
     ev.forEach(function(e){sum+=e.loss;if(e.tag)tags[e.tag]=(tags[e.tag]||0)+1;var x=ph[e.phase]||(ph[e.phase]={n:0,s:0});x.n++;x.s+=e.loss;});
     var acpl=ev.length?Math.round(sum/ev.length):0,rated=ev.length>=8&&!game.custom,est=null,old=S.rating;
     if(rated){est=Coach.estimate(acpl,result,Chess.LEVELS[game.level].elo,strong);
@@ -1677,26 +1783,27 @@ function finish(result,why){
     ev.filter(function(e){return e.loss>130;}).sort(function(a,b){return b.loss-a.loss;}).slice(0,5).forEach(function(e){if(!S.mistakes.some(function(x){return x.fen===e.fen;}))S.mistakes.push({fen:e.fen,best:e.a.best,played:e.uci,san:e.san,tag:e.tag});});
     S.mistakes=S.mistakes.slice(-20);
     if(game.evals.length)S.pgn=game.pgn;
-    if(game.evals.length)S.review=game.evals.slice().sort(function(a,b){return a.ply-b.ply;}).slice(-80).map(function(e){return {fen:e.fen,uci:e.uci,san:e.san,n:e.n,k:e.g,loss:e.loss,hint:e.assisted,a:e.a};});
+    if(game.evals.length)S.review=game.evals.slice().sort(function(a,b){return a.ply-b.ply;}).slice(-80).map(function(e){return {fen:e.fen,uci:e.uci,san:e.san,n:e.n,k:e.g,loss:e.loss,hint:e.hinted,redo:e.redo,a:e.a};});
     save();
-    game.over.report={strong:strong,acpl:acpl,counts:counts,tags:tags,ph:ph,est:est,old:old,rated:rated,n:ev.length,now:S.rating};
+    game.over.report={skipped:game.evals.length-own.length,strong:strong,acpl:acpl,counts:counts,tags:tags,ph:ph,est:est,old:old,rated:rated,n:ev.length,now:S.rating};
     if(G===game)paint();
   });
 }
 function graphNode(g){var keys=Object.keys(g).map(Number).sort(function(a,b){return a-b;});if(keys.length<3)return null;
   var max=keys[keys.length-1],s=svg('svg',{viewBox:'0 0 100 40',preserveAspectRatio:'none',class:'graph',role:'img','aria-label':'График оценки по ходу партии: выше середины перевес белых'}),pts=keys.map(function(k){var v=Math.max(-600,Math.min(600,g[k]));return (k/max*100).toFixed(1)+','+(20-v/600*19).toFixed(1);});
   s.appendChild(svg('polygon',{points:'0,40 '+pts.join(' ')+' 100,40'}));s.appendChild(svg('line',{x1:0,y1:20,x2:100,y2:20}));return s;}
-function countsNode(c,fn,active){return h('div',{class:'counts'},Coach.ORDER.map(function(k){return h('button',{type:'button',class:'k-'+k+(active===k?' on':''),onclick:function(){fn(k);}},h('em',null,Coach.GR[k].s),h('b',null,String(c[k]||0)),h('small',null,{blun:'Зевки',mist:'Ошибки',inacc:'Неточн.',book:'Теория',good:'Хорошие',great:'Отличные',best:'Лучшие',brill:'Брильянты'}[k]));}));}
+function countsNode(c,fn,active){return h('div',{class:'counts'},Coach.ORDER.map(function(k){return h('button',{type:'button',class:'k-'+k+(active===k?' on':''),onclick:function(){fn(k);}},h('em',null,Coach.GR[k].s),h('b',null,String(c[k]||0)),h('small',null,{blun:'Зевки',mist:'Ошибки',miss:'Упущено',inacc:'Неточн.',book:'Теория',good:'Хорошие',great:'Отличные',best:'Лучшие',brill:'Брильянты'}[k]));}));}
 function reportNodes(game){
   var o=game.over,r=o.report,title={win:'Победа!',loss:'Поражение',draw:'Ничья'}[o.result];
   if(!r)return [h('h3',null,title),h('p',null,o.why+' Разбираю партию…')].concat(pgnNodes(game.pgn));
-  var bad=game.evals.filter(function(e){return e.loss>130;});
+  var bad=game.evals.filter(function(e){return e.loss>130&&!e.assisted;});
   var tk=Object.keys(r.tags).sort(function(a,b){return r.tags[b]-r.tags[a];});
   return [h('section',{class:'report'},h('h3',null,title+'. '+o.why),
     game.evals.length?btn('Разбор партии: от ошибок до брильянтов',function(){revFilter=null;show(reviewList,'play');},'wide primary'):null,
     pgnNodes(game.pgn),
     graphNode(game.graph),countsNode(r.counts,function(k){revFilter=k;show(reviewList,'play');}),
-    r.rated?h('div',{class:'big'},'≈ '+r.est,h('small',null,' за эту партию')):h('p',null,game.custom?'Партия из дебютной позиции не влияет на оценку уровня.':'Слишком мало своих ходов без подсказки ('+r.n+' из 8), оценка уровня не менялась.'),
+    h('p',{class:'note'},'Отменённые ходы не считаются.'+(r.skipped?' Ходы с подсказкой и переигранные после отмены ('+r.skipped+') есть в разборе, но на оценку уровня не влияют.':'')),
+    r.rated?h('div',{class:'big'},'≈ '+r.est,h('small',null,' за эту партию')):h('p',null,game.custom?'Партия из дебютной позиции не влияет на оценку уровня.':'Слишком мало своих ходов без подсказок и отмен ('+r.n+' из 8), оценка уровня не менялась.'),
     r.rated?h('p',null,'Твой уровень: '+(r.old==null?'':r.old+' → ')+r.now+' ('+Coach.rank(r.now)+', разброс ±'+spread()+')'):null,r.rated?eloScale():null,r.rated&&!r.strong?h('p',{class:'note'},'Разбор делал встроенный движок, поэтому оценка не поднимается выше 1800. С интернетом и Stockfish шкала полная.'):null,
     h('p',null,'Средняя потеря за ход без теории: '+(r.acpl/100).toFixed(2)+' пешки. Чем меньше, тем лучше.'),
     Object.keys(r.ph).length?h('p',null,'По стадиям: '+Object.keys(r.ph).map(function(k){return Coach.PH[k].toLowerCase()+' '+(r.ph[k].s/r.ph[k].n/100).toFixed(2);}).join(', ')+'.'):null,
@@ -1708,26 +1815,34 @@ function reportNodes(game){
 function gameView(){
   var game=G,id=alive,L=Chess.LEVELS[G.level];
   var bb=boardBlock(function(side){return side===G.me?'Ты'+(S.rating?' ≈'+S.rating:''):L.name+' ≈'+L.elo;}),sora=bubble(),top=h('div',{class:'status'}),moves=moveStrip(),rep=h('div');G.bb=bb;
+  var back=h('button',{type:'button',class:'nav','aria-label':'Ход назад',onclick:function(){go((G.view==null?G.hist.length-1:G.view)-1);}},'‹'),
+    fwd=h('button',{type:'button',class:'nav','aria-label':'Ход вперёд',onclick:function(){if(G.view!=null)go(G.view+1);}},'›');
+  function go(k){if(!G.hist.length)return;k=Math.max(-1,Math.min(G.hist.length-1,k));if(k===G.hist.length-1&&!G.over)k=null;G.view=k;G.show=null;paint();}
   var com=h('input',{type:'checkbox',id:'com',onchange:function(){S.comments=com.checked;save();paint();}});com.checked=S.comments;
   head('Игра с ботом',function(){show(playSetup,'play');});
   var arr=h('input',{type:'checkbox',id:'arr',onchange:function(){S.arrows=arr.checked;save();paint();}});arr.checked=S.arrows;
-  add(view,[top,bb.el,moves,sora.el,rep,askBox(function(){var mv=null;for(var k=G.hist.length-1;k>=0;k--)if(G.hist[k].by==='me'){mv=G.hist[k];break;}
-      return {text:posContext(G.pos,'Ученик играет за '+(G.me>0?'белых':'чёрных')+'. Партия: '+G.hist.map(function(r){return r.san;}).join(' ')+(mv?'\nПоследний ход ученика: '+mv.san+(mv.ev?' (оценка: '+Coach.GR[mv.ev.g].t+')':''):'')+(G.lastA?'\nДвижок советует: '+G.lastA:'')),pos:G.pos,side:G.me,explain:G.over?'':sora.text()};}),
+  add(view,[top,bb.el,h('div',{class:'striprow'},back,moves,fwd),sora.el,rep,askBox(function(){var mv=null,upto=G.view==null?G.hist.length-1:G.view,p=G.view==null?G.pos:posAfter(G,G.view);
+      for(var k=upto;k>=0;k--)if(G.hist[k].by==='me'){mv=G.hist[k];break;}
+      var R=mv&&mv.ev&&WHY[mv.ev.g]?Coach.reason(new Chess.Pos(mv.fen),mv.uci,mv.ev.a):null,why=R?R.text.join(' '):'';
+      return {text:posContext(p,'Ученик играет за '+(G.me>0?'белых':'чёрных')+'. Партия: '+G.hist.slice(0,upto+1).map(function(r){return r.san;}).join(' ')+(mv?'\nПоследний ход ученика: '+mv.san+(mv.ev?' (оценка: '+Coach.GR[mv.ev.g].t+')':''):'')+
+        (why?'\nПозиция до этого хода: '+mv.fen+'\nПочему такая оценка (по расчёту): '+why+'\nВариант после этого хода: '+mv.ev.a.playedLine.join(' ')+'\nЛучше было: '+mv.ev.a.bestSan+', вариант: '+mv.ev.a.line.join(' '):'')+(G.lastA&&G.view==null?'\nДвижок советует: '+G.lastA:'')),pos:p,side:G.me,explain:why||(G.over?'':sora.text())};}),
     h('label',{class:'toggle'},com,' Комментарии и полоса оценки'),h('label',{class:'toggle'},arr,' Стрелка последнего хода')]);
   var armed=false;
   paint=function(){
-    if(id!==alive||G!==game)return;var p=G.pos,last=G.hist[G.hist.length-1],bk=bookName(),alt=G.show&&new Chess.Pos(G.show.fen),mine=null;
+    if(id!==alive||G!==game)return;var p=G.pos,last=G.hist[G.hist.length-1],bk=bookName(),alt=G.show,v=G.view,mine=null;
     for(var k=G.hist.length-1;k>=0&&k>=G.hist.length-2;k--)if(G.hist[k].by==='me'){mine=G.hist[k];if(k<G.hist.length-1&&G.hist[k+1].move.to===mine.move.to)mine=null;break;}
-    if(alt)bb.set({pos:alt,flip:G.me<0,arrow:arrowOf(alt,G.show.uci)});
+    if(alt)bb.set({pos:alt.pos,flip:G.me<0,last:alt.last,arrows:alt.arrows});
+    else if(v!=null){var vr=v>=0?G.hist[v]:null;bb.set({pos:posAfter(G,v),flip:G.me<0,last:vr&&vr.move,arrows:[vr&&lastArrow(vr.move)],badge:vr&&vr.ev&&(S.comments||G.over)?{sq:vr.move.to,k:vr.ev.g}:null});}
     else bb.set({pos:p,flip:G.me<0,last:last&&last.move,arrow:G.hint&&arrowOf(p,G.hint),arrows:G.hint?[]:[last&&last.by==='bot'&&lastArrow(last.move)],badge:S.comments&&mine&&mine.ev?{sq:mine.move.to,k:mine.ev.g}:null,onMove:!G.over&&!G.busy&&p.turn===G.me?playerMove:null});
-    bb.eval(S.comments||G.over?G.cp:false);
-    top.textContent='';add(top,[h('b',null,G.over?'Партия окончена':G.show?'Просмотр лучшего хода':G.busy?'Бот думает…':p.inCheck()?'Тебе шах!':'Твой ход'),h('span',null,Coach.PH[Coach.phase(p)]+(bk?' · '+bk.o.name+(bk.inBook?'':' (вышли из линии)'):''))]);
+    bb.eval(S.comments||G.over?(v!=null&&G.graph[v+1]!=null?G.graph[v+1]:G.cp):false);
+    top.textContent='';add(top,[h('b',null,alt?alt.label:v!=null?'Просмотр: ход '+(v+1)+' из '+G.hist.length:G.over?'Партия окончена':G.busy?'Бот думает…':p.inCheck()?'Тебе шах!':'Твой ход'),h('span',null,Coach.PH[Coach.phase(p)]+(bk?' · '+bk.o.name+(bk.inBook?'':' (вышли из линии)'):''))]);
     tools(G.over?null:[{icon:'hint',label:'Подсказка',primary:true,fn:hint,off:G.busy},{icon:'explain',label:'Ход бота',fn:explainBot},{icon:'advice',label:'Совет',fn:advise},{icon:'undo',label:'Отменить',fn:takeback,off:G.busy},{icon:'flag',label:armed?'Точно?':'Сдаться',fn:resign}]);
-    sora.el.hidden=!!G.over;if(G.msg)sora.set.apply(sora,G.msg);
+    var say_=alt?alt.nodes:v!=null?viewNodes(G,v):G.msg;sora.el.hidden=!!G.over&&!alt&&v==null;if(say_)sora.set.apply(sora,say_);
     rep.textContent='';if(G.over)add(rep,reportNodes(G));
-    moves.set(G.hist.map(function(r,k){return {t:(k%2?'':(k/2+1)+'. ')+ru(r.san),k:r.ev&&(S.comments||G.over)?r.ev.g:null,on:k===G.hist.length-1};}));
+    back.disabled=!G.hist.length||v===-1;fwd.disabled=v==null||v===G.hist.length-1;
+    moves.set(G.hist.map(function(r,k){return {t:(k%2?'':(k/2+1)+'. ')+ru(r.san),k:r.ev&&(S.comments||G.over)?r.ev.g:null,on:k===(v==null?G.hist.length-1:v),fn:function(){go(k);}};}));
   };
-  function say(){G.show=null;G.msg=Array.prototype.slice.call(arguments);paint();}
+  function say(){G.show=null;G.view=null;G.msg=Array.prototype.slice.call(arguments);paint();}
   function hint(){if(G.busy||G.over||G.pos.turn!==G.me)return;var fen=G.pos.fen(),g=G;say('Ищу лучший ход…');
     engine({type:'analyze',fen:fen,time:1200}).then(function(a){if(G!==g||g.pos.fen()!==fen||!a)return;g.hint=a.best;g.lastA=a.bestSan+' (вариант: '+a.line.join(' ')+')';g.cp=a.bestScore*g.pos.turn;var bk=bookName();
       g.msg=whyNodes('Верный ход:',g.pos,a.best,a.bestScore,a.line,null,bb);if(bk&&bk.next)g.msg.push(h('p',null,'По дебютной базе здесь играют '+ru(bk.next[0])+': '+bk.next[1]));paint();});}
@@ -1736,7 +1851,9 @@ function gameView(){
     var r=G.hist[k],q=new Chess.Pos(r.fen);say(h('p',null,'Ход соперника ',h('b',null,ru(r.san))),explainNodes(Coach.explain(q,r.move)),h('p',{class:'note'},'Плюсы и минусы показаны с точки зрения соперника.'));}
   function takeback(){if(G.busy)return;var any=G.hist.some(function(r){return r.by==='me';});if(!any){say('Отменять пока нечего.');return;}
     var r;do{r=G.hist.pop();G.seen[r.undo]--;G.pos=new Chess.Pos(r.fen);}while(r.by!=='me');
-    Object.keys(G.graph).forEach(function(k){if(+k>G.hist.length)delete G.graph[k];});G.hint=null;G.cp=G.graph[G.hist.length];say('Ход отменён. Попробуй найти другой.');}
+    var n=G.hist.length;G.redo[n]=true;G.evals=G.evals.filter(function(e){return e.ply<n;});
+    Object.keys(G.graph).forEach(function(k){if(+k>n)delete G.graph[k];});G.hint=null;G.lastA=null;G.cp=G.graph[n]||0;
+    say('Ход отменён: ни в разбор, ни в оценку уровня он не попадёт. Попробуй найти другой.');}
   function resign(){if(!armed){armed=true;paint();setTimeout(function(){armed=false;paint();},3000);return;}finish('loss','Ты сдался.');paint();}
   paint();
 }
@@ -1745,7 +1862,7 @@ function gameView(){
 var revFilter=null,revSort='q';
 function revData(){return (S.review||[]).map(function(r){var p=new Chess.Pos(r.fen),c=Coach.classify(p,r.uci,r.a);return {r:r,p:p,m:p.find(r.uci),k:r.k,sac:c.sac,bestSac:c.bestSac};});}
 function revOrder(data){var rows=data.filter(function(x){return !revFilter||x.k===revFilter;});
-  if(revSort==='q')rows.sort(function(a,b){var d=Coach.ORDER.indexOf(a.k)-Coach.ORDER.indexOf(b.k);return d||(Coach.ORDER.indexOf(a.k)<3?b.r.loss-a.r.loss:a.r.n-b.r.n);});return rows;}
+  if(revSort==='q')rows.sort(function(a,b){var d=Coach.ORDER.indexOf(a.k)-Coach.ORDER.indexOf(b.k);return d||(Coach.ORDER.indexOf(a.k)<4?b.r.loss-a.r.loss:a.r.n-b.r.n);});return rows;}
 function revNo(x){return x.r.n+(x.p.turn>0?'. ':'… ')+ru(x.r.san);}
 function reviewList(){
   var data=revData(),wrap=h('div',{class:'stack'}),counts={},cbox=h('div');data.forEach(function(x){counts[x.k]=(counts[x.k]||0)+1;});
@@ -1754,7 +1871,7 @@ function reviewList(){
   function draw(){cbox.textContent='';add(cbox,countsNode(counts,function(k){revFilter=revFilter===k?null:k;draw();},revFilter));wrap.textContent='';var rows=revOrder(data),group=null;
     if(!rows.length)add(wrap,h('p',null,revFilter==='brill'?'Брильянтов в этой партии нет. Это редкий ход: нужна верная жертва фигуры.':'Таких ходов в этой партии нет.'));
     rows.forEach(function(x){if(revSort==='q'&&x.k!==group){group=x.k;wrap.appendChild(h('h3',{class:'k-'+x.k},Coach.GR[x.k].s+' '+Coach.GR[x.k].t));}
-      wrap.appendChild(h('button',{type:'button',class:'item',onclick:function(){show(reviewMove(rows,rows.indexOf(x)));}},h('em',{class:'dotk k-'+x.k},Coach.GR[x.k].s),h('span',{class:'grow'},h('b',null,revNo(x)),h('small',null,Coach.GR[x.k].t+(x.r.hint?' · с подсказкой':'')+(x.bestSac&&x.k!=='brill'&&x.r.loss>20?' · здесь был брильянтовый ход':x.r.loss>60?' · потеря '+(x.r.loss/100).toFixed(1):''))),h('span',{class:'arr'},'›')));});}
+      wrap.appendChild(h('button',{type:'button',class:'item',onclick:function(){show(reviewMove(rows,rows.indexOf(x)));}},h('em',{class:'dotk k-'+x.k},Coach.GR[x.k].s),h('span',{class:'grow'},h('b',null,revNo(x)),h('small',null,Coach.GR[x.k].t+(x.r.hint?' · с подсказкой':'')+(x.r.redo?' · после отмены':'')+(x.bestSac&&x.k!=='brill'&&x.r.loss>20?' · здесь был брильянтовый ход':x.r.loss>60?' · потеря '+(x.r.loss/100).toFixed(1):''))),h('span',{class:'arr'},'›')));});}
   add(view,[cbox,segmented([['q','От ошибок к брильянтам'],['n','По ходу партии']],revSort,function(v){revSort=v;draw();}),wrap,S.pgn?pgnNodes(S.pgn):null]);draw();
 }
 function reviewMove(rows,i){return function(){
@@ -1764,11 +1881,12 @@ function reviewMove(rows,i){return function(){
   function played(){mode='played';bb.set({pos:p,flip:flip});bb.set({pos:afterPos(),flip:flip,last:x.m,arrows:[arrowOf(p,r.uci,x.k)],badge:{sq:x.m.to,k:x.k}});bb.eval(a.playedScore*p.turn);
     var w=Coach.why(p,r.uci,a.playedScore,a.playedLine),nodes=[h('p',null,'Ты сыграл ',h('b',{class:'mv'},ru(r.san)),' ',chip(x.k)),h('p',{class:'words'},Coach.words(p,r.uci))];
     if(x.k==='brill')nodes.push(h('h4',null,'Почему это брильянт'),h('p',null,Coach.brillWhy(x.sac)),explainNodes({pros:w.pros,cons:[]}));
-    else{nodes.push(h('h4',null,'Почему такая оценка'),h('p',null,{book:'Это ход из дебютной базы.',great:'Почти идеальный ход.',blun:'Этот ход резко ухудшает позицию.',mist:'Этот ход заметно ухудшает позицию.',inacc:'Ход играбельный, но был заметно сильнее.',good:'Крепкий ход, почти не уступающий лучшему.',best:'Это сильнейший ход по расчёту движка.'}[x.k]+(r.loss>15?' Потеря около '+(r.loss/100).toFixed(1)+' пешки.':'')),explainNodes({pros:w.pros,cons:w.cons}));
-      if(r.loss>60&&a.playedLine&&a.playedLine.length>1)nodes.push(h('p',null,'Соперник может ответить '+ru(a.playedLine[1])+'.'));}
-    nodes.push(h('p',null,w.summary));if(w.line.length>1)nodes.push(h('p',{class:'note'},'Расчётный вариант: '+w.line.map(ru).join(' ')));
+    else if(WHY[x.k]){nodes.push(reasonNodes(p,r.uci,a,x.k,demo));if(w.pros.length)nodes.push(h('p',{class:'note'},'Плюсы у хода есть, но они не перевешивают проблему:'),explainNodes({pros:w.pros,cons:[]}));}
+    else nodes.push(h('h4',null,'Почему такая оценка'),h('p',null,{book:'Это ход из дебютной базы.',great:'Почти идеальный ход.',good:'Крепкий ход, почти не уступающий лучшему.',best:'Это сильнейший ход по расчёту движка.'}[x.k]+(r.loss>15?' Потеря около '+(r.loss/100).toFixed(1)+' пешки.':'')),explainNodes({pros:w.pros,cons:w.cons}));
+    if(!WHY[x.k])nodes.push(h('p',null,w.summary));if(w.line.length>1)nodes.push(h('p',{class:'note'},'Расчётный вариант: '+w.line.slice(0,6).map(ru).join(' ')));
     if(x.bestSac&&better&&r.loss>20)nodes.push(h('p',{class:'k-brill'},'!! В этой позиции был брильянтовый ход. Попробуй найти его или нажми кнопку внизу.'));
     sora.set.apply(sora,nodes);bar();}
+  function demo(R){playLine(p,R,function(st){bb.set({pos:st.pos,flip:flip,last:st.last,arrows:st.arrows});bb.eval(false);sora.set.apply(sora,st.nodes);},played);}
   function best(){mode='best';var same=r.uci===a.best;bb.set({pos:p,flip:flip,arrows:[same?null:arrowOf(p,r.uci,'mine'),arrowOf(p,a.best,x.bestSac?'brill':'best')]});bb.eval(a.bestScore*p.turn);
     sora.set.apply(sora,[same?null:h('p',{class:'note'},(x.bestSac?'Бирюзовая':'Зелёная')+' стрелка — как надо было, серая — как ты сыграл.')].concat(whyNodes(x.bestSac?'Брильянтовый ход:':'Лучший ход:',p,a.best,a.bestScore,a.line,same?'Именно так ты и сыграл.':better&&r.loss>15?'Он сильнее твоего примерно на '+(r.loss/100).toFixed(1)+' пешки.':null,bb)));bar();}
   function bar(){tools([{icon:'prev',label:'Пред.',off:!i,fn:function(){show(reviewMove(rows,i-1));}},
@@ -1795,7 +1913,7 @@ function analysisView(cfg){return function(){
     var r=line[at-1],bp=new Chess.Pos(r.fen),m=bp.find(r.uci),san=ru(bp.san(m)),ex=Coach.explain(bp,m),t=token,k=at;
     sora.set(h('p',null,h('b',null,san),' — оцениваю…'),explainNodes(ex));
     engine({type:'analyze',fen:r.fen,played:r.uci,time:700}).then(function(a){if(id!==alive||t!==token||!a)return;var c=Coach.classify(bp,r.uci,a);kinds[k]=c.k;draw();bb.eval(a.playedScore*bp.turn);
-      sora.set(h('p',null,h('b',null,san),' ',chip(c.k)),c.sac?[h('p',null,Coach.brillWhy(c.sac)),explainNodes({pros:ex.pros,cons:[]})]:explainNodes(ex),
+      sora.set(h('p',null,h('b',null,san),' ',chip(c.k)),c.sac?[h('p',null,Coach.brillWhy(c.sac)),explainNodes({pros:ex.pros,cons:[]})]:WHY[c.k]?reasonNodes(bp,r.uci,a,c.k,function(R){playLine(bp,R,function(st){bb.set({pos:st.pos,flip:flip,last:st.last,arrows:st.arrows});sora.set.apply(sora,st.nodes);},render);}):explainNodes(ex),
         h('p',null,'Оценка: '+(Math.abs(a.playedScore)>Chess.MATE-100?'на доске форсированный мат.':Math.abs(a.playedScore)<50?'позиция примерно равна.':'перевес у '+(a.playedScore*bp.turn>0?'белых':'чёрных')+' около '+(Math.abs(a.playedScore)/100).toFixed(1)+' пешки.')),
         c.loss>60?btn(c.bestSac?'Показать брильянтовый ход':'Показать лучший ход',function(){bb.set({pos:bp,flip:flip,arrow:arrowOf(bp,a.best)});sora.set.apply(sora,whyNodes('Лучше было:',bp,a.best,a.bestScore,a.line,null,bb).concat([btn('Вернуться',render)]));}):null);});}
   function hint(){var p=posAt(at);if(p.status())return;token++;var t=token;sora.set('Ищу лучший ход…');engine({type:'analyze',fen:p.fen(),time:1500}).then(function(a){if(id!==alive||t!==token||!a)return;arrow=a.best;draw();bb.eval(a.bestScore*p.turn);sora.set.apply(sora,whyNodes('Верный ход:',p,a.best,a.bestScore,a.line,null,bb));});}
@@ -1819,7 +1937,7 @@ function practice(){
   function ask(){busy=false;bb.set({pos:p,flip:flip,onMove:tryMove});}
   function ok(m,extra){solved=true;drop();var q=p.clone();q.make(m);bb.set({pos:q,flip:flip,last:m});sora.set(h('p',null,h('b',null,'Верно: '+ru(p.san(m)))),extra,explainNodes(Coach.explain(p,m)));bar();}
   function tryMove(m){if(busy)return;busy=true;var u=p.uci(m);if(u===x.best){ok(m,null);return;}var q=p.clone();q.make(m);bb.set({pos:q,flip:flip,last:m});sora.set('Проверяю…');
-    engine({type:'analyze',fen:x.fen,played:u,time:900}).then(function(a){if(id!==alive)return;if(a&&Coach.effLoss(a)<=50){ok(m,'Это тоже сильный ход.');return;}sora.set('Есть ход сильнее. Проверь шахи, взятия и угрозы.',explainNodes({pros:[],cons:Coach.explain(p,m).cons}));ask();});}
+    engine({type:'analyze',fen:x.fen,played:u,time:900}).then(function(a){if(id!==alive)return;if(a&&Coach.effLoss(a)<=50){ok(m,'Это тоже сильный ход.');return;}var R=a&&Coach.reason(p,u,a,true),showR=R&&(R.kind==='material'||R.kind==='mate_allowed');sora.set('Есть ход сильнее. Проверь шахи, взятия и угрозы.',showR?R.text.map(function(t){return h('p',null,t);}):explainNodes({pros:[],cons:Coach.explain(p,m).cons}));ask();});}
   function hint(){if(busy)return;sora.set('Ищу объяснение…');engine({type:'analyze',fen:x.fen,time:1000}).then(function(a){if(id!==alive||!a||solved)return;bb.set({pos:p,flip:flip,arrow:arrowOf(p,a.best),onMove:tryMove});sora.set.apply(sora,whyNodes('Верный ход:',p,a.best,a.bestScore,a.line,null,bb));});}
   function bar(){tools([{icon:'hint',label:'Подсказка',primary:true,fn:hint,off:solved},{icon:'trash',label:'Убрать',fn:function(){drop();show(practice);},off:solved},{icon:'next',label:'Следующая',fn:function(){if(!solved){var k=S.mistakes.indexOf(x);if(k>=0){S.mistakes.splice(k,1);S.mistakes.push(x);}}show(practice);}}]);}
   add(view,[h('div',{class:'status'},h('b',null,'Ходят '+(p.turn>0?'белые':'чёрные')),h('span',null,'Осталось: '+S.mistakes.length+' · в партии было '+ru(x.san))),bb.el,sora.el,askBox(function(){return {text:'Ученик разбирает свою ошибку. В партии сыграл '+x.san+'.\n'+posContext(p),pos:p,side:p.turn,explain:sora.text()};})]);
