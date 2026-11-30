@@ -39,6 +39,6 @@ jobs:
           cp android-app/app/build/outputs/apk/release/app-release.apk Sora-Chess.apk
           gh release create "build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" Sora-Chess.apk \
             --target "$GITHUB_SHA" \
-            --title "Шахматы с Sora, сборка ${GITHUB_RUN_NUMBER}" \
+            --title "Обучение шахматам, сборка ${GITHUB_RUN_NUMBER}" \
             --notes "Скачай Sora-Chess.apk на телефон и открой его." \
             --latest

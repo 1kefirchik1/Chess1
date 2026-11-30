@@ -109,7 +109,7 @@ XML
 cat > $MAIN/res/values/strings.xml <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Шахматы с Sora</string>
+    <string name="app_name">Обучение шахматам</string>
 </resources>
 XML
 
@@ -118,8 +118,8 @@ cat > $MAIN/res/values/styles.xml <<'XML'
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:statusBarColor">#0E0F10</item>
-        <item name="android:navigationBarColor">#0E0F10</item>
+        <item name="android:statusBarColor">#161512</item>
+        <item name="android:navigationBarColor">#161512</item>
     </style>
 </resources>
 XML
@@ -156,7 +156,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF0E0F10);
+        web.setBackgroundColor(0xFF161512);
         setContentView(web);
 
         WebSettings settings = web.getSettings();

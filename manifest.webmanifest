@@ -1,13 +1,13 @@
 {
- "name": "Шахматы с Sora",
- "short_name": "Sora",
+ "name": "Обучение шахматам",
+ "short_name": "Шахматы",
  "lang": "ru",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#14171c",
- "theme_color": "#14171c",
+ "background_color": "#161512",
+ "theme_color": "#161512",
  "icons": [
   {
    "src": "icon-192.png",
