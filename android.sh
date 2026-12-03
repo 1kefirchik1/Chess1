@@ -22,6 +22,30 @@ else
   echo "Stockfish не скачался, собираю без него"
 fi
 
+# Настоящий Stockfish 19 (C++) собираем из исходников под Android (64-bit ARM).
+# Нейросеть встроена в движок, поэтому APK получается около 100 МБ.
+# Если сборка не удалась, приложение работает на запасном движке Stockfish.js.
+build_native() {
+  local ndk="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-}}"
+  [ -d "$ndk" ] || { echo "NDK не найден"; return 1; }
+  git clone --depth 1 --branch sf_19 https://github.com/official-stockfish/Stockfish.git stockfish-src || return 1
+  local bin="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
+  ( cd stockfish-src/src && export PATH="$bin:$PATH" &&
+    make -j"$(nproc)" net &&
+    { make -j"$(nproc)" build ARCH=arm64-universal COMP=ndk ||
+      { make clean; make -j"$(nproc)" build ARCH=armv8 COMP=ndk; }; } &&
+    llvm-strip stockfish ) || return 1
+  mkdir -p $MAIN/jniLibs/arm64-v8a
+  cp stockfish-src/src/stockfish $MAIN/jniLibs/arm64-v8a/libstockfish.so
+  ls -l $MAIN/jniLibs/arm64-v8a/libstockfish.so
+}
+if build_native; then
+  echo "Родной Stockfish 19 собран"
+else
+  echo "Родной Stockfish не собрался, будет запасной движок"
+  rm -rf $MAIN/jniLibs
+fi
+
 # Постоянный ключ подписи из секрета репозитория (необязательно).
 if [ -n "${SIGNING_KEY:-}" ]; then
   printf '%s' "$SIGNING_KEY" | tr -d '[:space:]' | base64 -d > $OUT/app/sora.p12
@@ -55,7 +79,7 @@ android {
         minSdk = 24
         targetSdk = 34
         versionCode = buildNumber
-        versionName = "1.0.${buildNumber}"
+        versionName = "4.1.${buildNumber}"
     }
     signingConfigs {
         if (key.exists()) {
@@ -78,6 +102,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    packaging { jniLibs { useLegacyPackaging = true } }
     lint { checkReleaseBuilds = false }
 }
 GRADLE
@@ -142,7 +167,12 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import org.json.JSONObject;
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -151,6 +181,8 @@ import java.util.HashMap;
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private WebView web;
+    private volatile Process engine;
+    private OutputStream engineOut;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -229,6 +261,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        new Bridge().engineStop();
         web.destroy();
         super.onDestroy();
     }
@@ -238,6 +271,68 @@ public class MainActivity extends Activity {
         public void copy(String text) {
             ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             clipboard.setPrimaryClip(ClipData.newPlainText("PGN", text));
+        }
+
+        /** Запускает родной Stockfish. Возвращает false, если его нет в APK или он не стартовал. */
+        @JavascriptInterface
+        public synchronized boolean engineStart() {
+            engineStop();
+            File bin = new File(getApplicationInfo().nativeLibraryDir, "libstockfish.so");
+            if (!bin.exists()) return false;
+            try {
+                Process p = new ProcessBuilder(bin.getAbsolutePath()).redirectErrorStream(true).start();
+                engine = p;
+                engineOut = p.getOutputStream();
+                final BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), "UTF-8"));
+                final Process mine = p;
+                Thread t = new Thread(() -> {
+                    try {
+                        String line;
+                        while ((line = r.readLine()) != null) {
+                            if (line.startsWith("info") && !(line.contains(" score ") && line.contains(" pv "))) continue;
+                            final String q = JSONObject.quote(line);
+                            runOnUiThread(() -> {
+                                if (engine == mine && web != null)
+                                    web.evaluateJavascript("window.__sfLine&&window.__sfLine(" + q + ")", null);
+                            });
+                        }
+                    } catch (IOException ignored) {
+                    }
+                });
+                t.setDaemon(true);
+                t.start();
+                int cores = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() - 1));
+                engineSend("setoption name Threads value " + cores);
+                engineSend("setoption name Hash value 128");
+                return true;
+            } catch (Exception e) {
+                engine = null;
+                engineOut = null;
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public synchronized void engineSend(String cmd) {
+            if (engineOut == null) return;
+            try {
+                engineOut.write((cmd + "\n").getBytes("UTF-8"));
+                engineOut.flush();
+            } catch (IOException ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public synchronized void engineStop() {
+            if (engine != null) {
+                try {
+                    engineSend("quit");
+                } finally {
+                    engine.destroy();
+                    engine = null;
+                    engineOut = null;
+                }
+            }
         }
     }
 }

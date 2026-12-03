@@ -1761,7 +1761,7 @@ LESSONS.forEach(function(l){l.text=l.text.map(RT);l.tasks.forEach(function(t){t.
 HOWTO.forEach(function(x){function steps(list){list.forEach(function(st){st.t=RT(st.t);});}x.title=RT(x.title);x.when=x.when.map(RT);x.intro=RT(x.intro);x.rule=RT(x.rule);steps(x.steps);x.alts.forEach(function(a){a.name=RT(a.name);a.end=RT(a.end);steps(a.steps);});});
 
 /* ---------- прогресс ---------- */
-var KEY='sora-chess-v1',VERSION='4.0';
+var KEY='sora-chess-v1',VERSION='4.1';
 var S={v:1,history:[],pz:null,pzMode:'rated',made:[],madeN:0,pgn:null,puzzles:{},arrows:true,theme:'dark',review:null,updated:0,rating:null,games:[],mistakes:[],done:{},lessons:{},chosen:null,comments:true,level:null,color:'w',howto:{},hv:0};
 function merge(d){if(d&&d.v===1)for(var k in S)if(d[k]!==undefined)S[k]=d[k];}
 try{merge(JSON.parse(localStorage.getItem(KEY)));}catch(e){}
@@ -1785,12 +1785,19 @@ var sf={state:'loading',w:null,on:null,queue:Promise.resolve(),watch:[]},sfReady
 function sfState(s){sf.state=s;sf.watch.forEach(function(f){f();});}
 function sfWait(cmds,until,ms){return new Promise(function(res,rej){var lines=[],t=setTimeout(function(){sf.on=null;rej(new Error('timeout'));},ms);
   sf.on=function(s){lines.push(s);if(until.test(s)){clearTimeout(t);sf.on=null;res(lines);}};cmds.forEach(function(c){sf.w.postMessage(c);});});}
-function sfFail(){if(sf.w)sf.w.terminate();sf.w=null;if(sf.state!=='failed')sfState('failed');}
-sfReady=new Promise(function(done){
-  try{sf.w=new Worker(URL.createObjectURL(new Blob([inApk?"try{importScripts('https://appassets.androidplatform.net/stockfish.js');}catch(e){importScripts('"+SF_URL+"');}":"importScripts('"+SF_URL+"');"],{type:'text/javascript'})));
-    sf.w.onmessage=function(e){if(sf.on&&typeof e.data==='string')sf.on(e.data);};sf.w.onerror=function(){sfFail();done();};
-    sfWait(['uci'],/^uciok/,25000).then(function(){return sfWait(['isready'],/^readyok/,15000);}).then(function(){sfState('ready');done();}).catch(function(){sfFail();done();});
-  }catch(e){sfFail();done();}});
+function sfFail(){if(sf.w){try{sf.w.terminate();}catch(e){}}sf.w=null;if(sf.state!=='failed')sfState('failed');}
+var natSF=!!(inApk&&window.SoraAndroid&&typeof SoraAndroid.engineStart==='function');
+function sfBoot(native){return new Promise(function(done){
+  function bad(){if(sf.w){try{sf.w.terminate();}catch(e){}}sf.w=null;sf.on=null;if(native){sf.native=false;sfBoot(false).then(done);}else{sfFail();done();}}
+  try{
+    if(native){if(!SoraAndroid.engineStart()){bad();return;}
+      window.__sfLine=function(s){if(sf.on)sf.on(s);};
+      sf.w={postMessage:function(c){SoraAndroid.engineSend(c);},terminate:function(){try{SoraAndroid.engineStop();}catch(e){}}};sf.native=true;}
+    else{sf.w=new Worker(URL.createObjectURL(new Blob([inApk?"try{importScripts('https://appassets.androidplatform.net/stockfish.js');}catch(e){importScripts('"+SF_URL+"');}":"importScripts('"+SF_URL+"');"],{type:'text/javascript'})));
+      sf.w.onmessage=function(e){if(sf.on&&typeof e.data==='string')sf.on(e.data);};sf.w.onerror=function(){sfFail();done();};}
+    sfWait(['uci'],/^uciok/,native?40000:25000).then(function(){return sfWait(['isready'],/^readyok/,native?40000:15000);}).then(function(){sfState('ready');done();}).catch(bad);
+  }catch(e){bad();}});}
+sfReady=sfBoot(natSF);
 function sfParse(lines){var out={score:0,depth:1,pv:[],best:null};lines.forEach(function(s){
     var m=s.match(/^info .*?depth (\d+).*? score (cp|mate) (-?\d+)(.*?) pv (.+)$/);
     if(m&&!/bound/.test(m[4])){var n=+m[3];out.depth=+m[1];out.score=m[2]==='cp'?n:(n>0?Chess.MATE-(2*n-1):-Chess.MATE-2*n);out.pv=m[5].trim().split(/\s+/);}
@@ -2362,7 +2369,7 @@ function playSetup(){
   var lv=h('div',{class:'list'});
   var note=h('p',{class:'note',role:'status'});
   function draw(){lv.textContent='';var off=sf.state==='failed';if(off&&Chess.LEVELS[level].sf)level=4;
-    note.textContent=sf.state==='ready'?'Сильный движок Stockfish загружен: он играет на верхних уровнях и точнее разбирает ходы.':off?'Stockfish не загрузился (нужен интернет). Доступны уровни до «Сильный», разбор делает встроенный движок.':'Загружаю сильный движок Stockfish…';
+    note.textContent=sf.state==='ready'?(sf.native?'Родной Stockfish 19 запущен: он играет на верхних уровнях и точнее разбирает ходы.':'Сильный движок Stockfish загружен: он играет на верхних уровнях и точнее разбирает ходы.'):off?'Stockfish не загрузился (нужен интернет). Доступны уровни до «Сильный», разбор делает встроенный движок.':'Загружаю сильный движок Stockfish…';
     Chess.LEVELS.forEach(function(L,i){lv.appendChild(h('button',{type:'button',class:'item pick','aria-pressed':String(i===level),disabled:!!(L.sf&&off),onclick:function(){level=i;draw();}},h('span',{class:'grow'},h('b',null,L.name),h('small',null,'сила примерно '+L.elo+(L.sf?' · Stockfish':''))),i===recLevel()?h('span',{class:'badge'},'Советую'):null));});}
   var mine=alive;sf.watch=[function(){if(mine===alive)draw();}];
   head('Игра против бота');add(view,[continueButton(),h('h3',null,'Соперник'),note,lv,h('h3',null,'Твой цвет'),
