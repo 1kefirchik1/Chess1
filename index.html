@@ -1761,8 +1761,8 @@ LESSONS.forEach(function(l){l.text=l.text.map(RT);l.tasks.forEach(function(t){t.
 HOWTO.forEach(function(x){function steps(list){list.forEach(function(st){st.t=RT(st.t);});}x.title=RT(x.title);x.when=x.when.map(RT);x.intro=RT(x.intro);x.rule=RT(x.rule);steps(x.steps);x.alts.forEach(function(a){a.name=RT(a.name);a.end=RT(a.end);steps(a.steps);});});
 
 /* ---------- прогресс ---------- */
-var KEY='sora-chess-v1',VERSION='4.1';
-var S={v:1,history:[],pz:null,pzMode:'rated',made:[],madeN:0,pgn:null,puzzles:{},arrows:true,theme:'dark',review:null,updated:0,rating:null,games:[],mistakes:[],done:{},lessons:{},chosen:null,comments:true,level:null,color:'w',howto:{},hv:0};
+var KEY='sora-chess-v1',VERSION='4.4';
+var S={v:1,history:[],pz:null,pzMode:'rated',made:[],madeN:0,pgn:null,puzzles:{},arrows:true,theme:'dark',review:null,updated:0,rating:null,games:[],mistakes:[],done:{},lessons:{},chosen:null,dev:{},streak:0,lastDay:null,daily:null,sound:true,remind:null,style:'any',clockKey:'none',comments:true,level:null,color:'w',howto:{},hv:0};
 function merge(d){if(d&&d.v===1)for(var k in S)if(d[k]!==undefined)S[k]=d[k];}
 try{merge(JSON.parse(localStorage.getItem(KEY)));}catch(e){}
 var dbRef=null,writing=false,dirty=false;
@@ -2039,6 +2039,7 @@ function home(){
   var last=S.games.slice(-8);
   add(view,[continueButton(),
     h('h3',null,'Быстрая игра с ботом'),quickGrid(),segmented([['w','Белыми'],['b','Чёрными'],['r','Случайно']],S.color,function(v){S.color=v;save();}),
+    dailyCard(),
     h('h3',null,'Как и когда играть'),howtoPromo(),btn('Все разборы на доске ('+howtoCount()+' из '+HOWTO.length+')',function(){lessonsTab='how';show(lessons,'lessons');},'wide'),
     perfs(),b.el,
     h('h3',null,'Твой план'),list(plan()),
@@ -2047,7 +2048,7 @@ function home(){
     h('section',{class:'card level'},h('div',{class:'lv'},h('div',null,h('div',{class:'big'},S.rating==null?'—':'≈ '+S.rating),h('div',null,S.rating==null?'Пока не определён':Coach.rank(S.rating)+' · разброс ±'+spread())),
       last.length<2?null:h('div',{class:'bars','aria-label':'Оценки последних партий'},last.map(function(g){return h('i',{style:'height:'+Math.max(8,g.est/34)+'%',title:g.est});}))),eloScale(),
       h('small',null,'Оценка складывается из точности твоих ходов и результатов против ботов за последние 20 партий. Это ориентир, а не официальный рейтинг. 2882 — рекорд рейтинга ФИДЕ (Магнус Карлсен).')),
-    h('h3',null,'Инструменты'),list([{t:'История матчей',s:S.history.length?'Партий: '+S.history.length+'. Разбор каждой ход за ходом':'Пока пусто',go:function(){show(historyView,'history');}},{t:'Задачи',s:'Решено '+pzDone()+' из '+PUZZLES.length,go:function(){show(puzzles,'puzzles');}},{t:'Разбор позиции',s:'Расставляй ходы за обе стороны, Sora объяснит каждый',go:function(){show(analysisView({}),'home');}}]),
+    h('h3',null,'Инструменты'),list([{t:'История матчей',s:S.history.length?'Партий: '+S.history.length+'. Разбор каждой ход за ходом':'Пока пусто',go:function(){show(historyView,'history');}},{t:'Задачи',s:'Решено '+pzDone()+' из '+PUZZLES.length,go:function(){show(puzzles,'puzzles');}},{t:'Разбор позиции',s:'Расставляй ходы за обе стороны, Sora объяснит каждый',go:function(){show(analysisView({}),'home');}},{t:'Импорт партии',s:'Вставь PGN с Lichess или Chess.com',go:function(){show(importView,'home');}},{t:'Резервная копия',s:'Сохранить прогресс или перенести на другой телефон',go:function(){show(backupView,'home');}}].concat(window.SoraAndroid&&window.SoraAndroid.reminderSet?[{t:'Напоминания',s:S.remind==null?'Выключены':'Каждый день в '+S.remind+':00',go:function(){show(remindersView,'home');}}]:[])),
     askBox(function(){return {text:'Оценка уровня ученика: '+(S.rating||'неизвестна')+'. Слабые места: '+(weak().map(function(x){return Coach.TAGS[x.k].t;}).join(', ')||'нет данных')+'. Это общий вопрос, позиции на доске нет.'};}),
     h('p',{class:'note ver'},'Версия '+VERSION)
   ]);
@@ -2102,6 +2103,7 @@ function openingView(o,vi){return function(){
     h('h3',null,'Если соперник пошёл иначе'),h('p',null,o.off||'Проверь, что соперник атакует и что оставил без защиты. Если тактики нет, держись плана: центр, развитие, рокировка. Затем: '+o.plan[0]+'.'),
     o.vars?list([{t:'Основная линия',s:o.m.slice(0,6).map(function(x){return ru(x[0]);}).join(' '),badge:V?null:'Открыта',go:function(){show(openingView(o),'openings');}}].concat(o.vars.map(function(v,k){return {t:v.n,s:v.m.slice(0,4).map(function(x){return ru(x[0]);}).join(' '),badge:k===vi?'Открыта':null,go:function(){show(openingView(o,k),'openings');}};}))):null,
     btn('Другой ход соперника: разобрать на доске',deviate,'wide'),
+    btn('Тренировка: бот играет этот дебют',function(){show(drillSetup(o,vi,function(){show(openingView(o,vi),'openings');}),'openings');},'wide primary'),
     btn('Сыграть эту позицию против бота',function(){startGame({color:o.side,level:S.level==null?recLevel():S.level,line:{name:o.name,plan:o.plan,m:M}});},'wide primary'),pickB,
     h('dl',{class:'facts'},h('dt',null,'Когда играть'),h('dd',null,o.when),h('dt',null,'Идея'),h('dd',null,o.idea),h('dt',null,'План'),h('dd',null,h('ul',null,o.plan.map(function(t){return h('li',null,t);}))),h('dt',null,'Осторожно'),h('dd',null,o.trap))]);
   if(V){var next=steps[i+1];sora.set(h('p',null,h('b',null,V.n)),'Это позиция развилки. Стрелка показывает следующий ход.',next.text);render(arrowOf(steps[i].pos,steps[i].pos.uci(next.last)));}
@@ -2238,8 +2240,35 @@ function lessonView(l){return function(){
 };}
 
 /* ---------- задачи ---------- */
-var pzKind='all';
+var pzKind='all',pzTheme='all';
+var THEME_T={fork:'Вилка',check:'Шах',disc:'Вскрытый шах',hang:'Фигура без защиты',promo:'Превращение',sac:'Жертва',back:'Мат на краю доски'};
+var PV=[0,100,300,300,500,900,1000],pzTh={};
+function pieceTargets(b,sq){var p=b[sq],us=p>0?1:-1,t=Math.abs(p),res=[],ds;
+  function hit(x){if(!(x&136)&&b[x]&&b[x]*us<0)res.push(x);}
+  if(t===1){hit(sq+(us>0?-15:15));hit(sq+(us>0?-17:17));}
+  else if(t===2||t===6){(t===2?[14,18,31,33,-14,-18,-31,-33]:[1,-1,16,-16,15,17,-15,-17]).forEach(function(d){hit(sq+d);});}
+  else{ds=t===3?[15,17,-15,-17]:t===4?[1,-1,16,-16]:[1,-1,16,-16,15,17,-15,-17];
+    ds.forEach(function(d){for(var x=sq+d;!(x&136);x+=d){if(b[x]){if(b[x]*us<0)res.push(x);break;}}});}
+  return res;}
+function pzThemes(x){if(pzTh[x.id])return pzTh[x.id];var th=[];
+  try{var st=new Chess.Pos(x.fen),m=st.find(x.s[0]);if(m){var us=st.turn,cap=st.b[m.to],q=st.clone();q.make(m);var t=Math.abs(q.b[m.to]),tg=pieceTargets(q.b,m.to);
+    if(m.promo)th.push('promo');
+    if(q.inCheck()){th.push('check');if(tg.indexOf(us>0?q.kb:q.kw)<0)th.push('disc');}
+    if(tg.filter(function(sq){var v=Math.abs(q.b[sq]);return v===6||PV[v]>PV[t]||!q.attacked(sq,-us);}).length>=2&&!(x.t==='m1'))th.push('fork');
+    if(cap&&Math.abs(cap)>1&&!q.attacked(m.to,-us))th.push('hang');
+    if(t>=2&&t<6&&q.attacked(m.to,-us)&&(!cap||PV[t]>PV[Math.abs(cap)]+50))th.push('sac');
+    if(x.t==='m1'&&q.status()==='mate'){var ks=us>0?q.kb:q.kw,row=ks>>4;if(row===0||row===7)th.push('back');}}}catch(e){}
+  return (pzTh[x.id]=th);}
 function pzDone(){return PUZZLES.filter(function(x){return S.puzzles[x.id];}).length;}
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function dayAgo(n){var d=new Date();d.setDate(d.getDate()-n);return dayKey(d);}
+function streakNow(){return S.lastDay===dayKey()||S.lastDay===dayAgo(1)?S.streak:0;}
+function markDay(){var t=dayKey();if(S.lastDay===t)return;S.streak=S.lastDay===dayAgo(1)?(S.streak||0)+1:1;S.lastDay=t;}
+function dailyPuzzle(){var n=Math.floor(new Date(dayKey()+'T00:00:00Z').getTime()/86400000);return PUZZLES[(n*37+11)%PUZZLES.length];}
+function dailyCard(){var x=dailyPuzzle(),done=S.daily&&S.daily.d===dayKey()&&S.daily.done,st=streakNow();
+  return h('section',{class:'card'},h('div',{class:'lv'},h('div',null,h('b',null,'Задача дня'),h('div',null,done?'Решена, отлично! Завтра будет новая.':PK[x.t]+' · ходят '+pzSide(x))),h('div',{class:'big'},st+' ',h('small',null,plural(st,'день','дня','дней')+' подряд'))),
+    done?null:btn('Решить задачу дня',function(){show(puzzleView(x),'puzzles');},'wide primary'));}
+function plural(n,a,b,c){var x=n%100,y=n%10;return x>10&&x<20?c:y===1?a:y>1&&y<5?b:c;}
 function pzSide(x){return x.fen.split(' ')[1]==='w'?'белые':'чёрные';}
 /* примерная сложность задачи: чем больше ходов нужно увидеть и чем «тише» первый ход, тем выше */
 var pzCache={};
@@ -2297,13 +2326,13 @@ function puzzles(){
       btn(st.cur?'Продолжить задачу':'Решать на рейтинг',startRated,'wide primary'),
       h('p',{class:'note'},'Считается первая попытка. Верное решение поднимает рейтинг; ошибка, подсказка или показ решения опускают. Чем сложнее задача, тем больше за неё дают. Сложность задач примерная, и это не рейтинг Lichess или Chess.com.')]);}
   function free(){var inner=h('div',{class:'stack'});
-    function draw(){inner.textContent='';var fits=function(x){return pzKind==='all'||x.t===pzKind;},rows=PUZZLES.filter(fits),next=rows.filter(function(x){return !S.puzzles[x.id];})[0],mine=S.made.filter(fits).reverse();
-      var row=function(x,t){return {t:t,s:PK[x.t]+' · ходят '+pzSide(x)+' · ≈'+pzRating(x),badge:S.puzzles[x.id]?'Решена':null,go:function(){show(puzzleView(x),'puzzles');}};};
+    function draw(){inner.textContent='';var fits=function(x){return (pzKind==='all'||x.t===pzKind)&&(pzTheme==='all'||(x.s&&pzThemes(x).indexOf(pzTheme)>=0));},rows=PUZZLES.filter(fits),next=rows.filter(function(x){return !S.puzzles[x.id];})[0],mine=S.made.filter(fits).reverse();
+      var row=function(x,t){return {t:t,s:PK[x.t]+' · ходят '+pzSide(x)+' · ≈'+pzRating(x)+(x.s?pzThemes(x).map(function(k){return ' · '+THEME_T[k];}).join(''):''),badge:S.puzzles[x.id]?'Решена':null,go:function(){show(puzzleView(x),'puzzles');}};};
       add(inner,[btn('Придумать новую задачу',function(){show(makeView(pzKind),'puzzles');},'wide'),
         next?btn('Решать следующую задачу',function(){show(puzzleView(next),'puzzles');},'wide primary'):h('p',null,'Все задачи этого раздела решены!'),
         mine.length?[h('h3',null,'Придуманные программой'),list(mine.map(function(x){return row(x,'Новая задача № '+x.n);})),h('h3',null,'Готовые задачи')]:null,
         list(rows.map(function(x){return row(x,'Задача '+(PUZZLES.indexOf(x)+1));}))]);}
-    add(wrap,[h('p',{class:'note'},'Рейтинг здесь не меняется. Решено: '+pzDone()+' из '+PUZZLES.length),segmented([['all','Все'],['m1','Мат в 1'],['m2','Мат в 2'],['win','Материал']],pzKind,function(v){pzKind=v;draw();}),inner]);draw();}
+    add(wrap,[h('p',{class:'note'},'Рейтинг здесь не меняется. Решено: '+pzDone()+' из '+PUZZLES.length),segmented([['all','Все'],['m1','Мат в 1'],['m2','Мат в 2'],['win','Материал']],pzKind,function(v){pzKind=v;draw();}),h('h3',null,'Тема'),(function(){var el=segmented([['all','Любая']].concat(Object.keys(THEME_T).map(function(k){return [k,THEME_T[k]+' ('+PUZZLES.filter(function(x){return pzThemes(x).indexOf(k)>=0;}).length+')'];})),pzTheme,function(v){pzTheme=v;draw();});el.classList.add('scroll');return el;})(),inner]);draw();}
   function draw(){wrap.textContent='';if(S.pzMode==='free')free();else rated();}
   var modes=segmented([['rated','На рейтинг'],['free','Просто так']],S.pzMode,function(v){S.pzMode=v;save();draw();});modes.classList.add('big-seg');
   add(view,[modes,wrap]);draw();}
@@ -2328,7 +2357,7 @@ function puzzleView(x,rated){return function(){
     tools([{icon:'hint',label:'Подсказка',primary:true,fn:hint},{icon:'eye',label:'Решение',fn:all},{icon:'reset',label:'Заново',fn:again},{icon:'next',label:made?'Новая':'Дальше',fn:onward}]);}
   function again(){tok++;cur=start;
     if(open())sora.set(who+'Найди лучший ход.','Подсказка и «Решение» засчитываются как ошибка.');else sora.set(result(),goal,!rated&&sols.length>1?'Решений здесь несколько.':null);live();}
-  function solved(){var more=count()<sols.length;S.puzzles[x.id]=true;judge(true);save();
+  function solved(){var more=count()<sols.length;S.puzzles[x.id]=true;markDay();if(x.id===dailyPuzzle().id)S.daily={d:dayKey(),done:true};judge(true);save();
     if(rated)return [result(),btn('Следующая задача',startRated,'primary')];
     var nx=PUZZLES.filter(function(y){return !S.puzzles[y.id];})[0];
     return [more?btn('Найти ещё решение',again):sols.length>1?h('p',null,'Все решения найдены!'):null,more?btn('Показать все решения',all):null,made?btn('Придумать ещё задачу',function(){show(makeView(x.t),'puzzles');},'primary'):nx?btn('Следующая задача',function(){show(puzzleView(nx),'puzzles');},'primary'):h('p',null,'Это была последняя готовая задача. Придумай новую на экране «Задачи».')];}
@@ -2364,8 +2393,12 @@ function puzzleView(x,rated){return function(){
 
 /* ---------- игра ---------- */
 var G=null;
+var STYLES={any:'Универсал',agg:'Агрессор',pos:'Позиционный',cls:'Классик'};
+function styleDrill(style,botSide){if(style==='any'||!STYLES[style])return null;
+  var c=OPENINGS.filter(function(o){if(o.side!==botSide)return false;var f=famOf(o);return style==='agg'?o.g:style==='pos'?(!o.g&&(f==='closed'||f==='flank'||f==='indian')):(!o.g&&(f==='open'||f==='semi'));});
+  if(!c.length)return null;var o=c[Math.floor(Math.random()*c.length)];return {o:o,sel:'all',lines:drillLines(o,'all'),style:STYLES[style]};}
 function playSetup(){
-  var level=S.level==null?recLevel():S.level,color=S.color;
+  var level=S.level==null?recLevel():S.level,color=S.color,style=S.style||'any',clock=S.clockKey||'none';
   var lv=h('div',{class:'list'});
   var note=h('p',{class:'note',role:'status'});
   function draw(){lv.textContent='';var off=sf.state==='failed';if(off&&Chess.LEVELS[level].sf)level=4;
@@ -2374,21 +2407,178 @@ function playSetup(){
   var mine=alive;sf.watch=[function(){if(mine===alive)draw();}];
   head('Игра против бота');add(view,[continueButton(),h('h3',null,'Соперник'),note,lv,h('h3',null,'Твой цвет'),
     segmented([['w','Белые'],['b','Чёрные'],['r','Случайно']],color,function(v){color=v;}),
-    btn('Начать партию',function(){S.level=level;S.color=color;save();startGame({color:color==='r'?(Math.random()<0.5?'w':'b'):color,level:level});},'wide primary'),
+    h('h3',null,'Стиль соперника'),segmented([['any','Универсал'],['agg','Агрессор'],['pos','Позиционный'],['cls','Классик']],style,function(v){style=v;}),
+    h('p',{class:'note'},'Стиль задаёт дебюты бота: агрессор играет гамбиты, позиционный выбирает закрытые дебюты, классик открытые. После дебюта он играет сам.'),
+    h('h3',null,'Время'),segmented(Object.keys(CLOCKS).map(function(k){return [k,CLOCKS[k][0]];}),clock,function(v){clock=v;}),soundToggle(),
+    btn('Начать партию',function(){S.level=level;S.color=color;S.style=style;S.clockKey=clock;save();var col=color==='r'?(Math.random()<0.5?'w':'b'):color;startGame({color:col,level:level,clock:clock,drill:styleDrill(style,col==='w'?'b':'w')});},'wide primary'),
+    btn('Дебют против бота',function(){show(drillPicker,'play');},'wide'),
+    btn('Эндшпиль против бота',function(){show(endgames,'play');},'wide'),
+    btn('Импорт партии (PGN)',function(){show(importView,'play');},'wide'),
+    Object.keys(S.dev).length?btn('Слабые места в дебютах ('+Object.keys(S.dev).length+')',function(){show(weakOpenings,'play');},'wide'):null,
     btn('История матчей',function(){show(historyView,'history');},'wide'),
     btn('Разбор позиции без бота',function(){show(analysisView({}),'play');},'wide'),
     h('p',{class:'note'},'Оценка уровня появляется после партии, в которой ты сделал хотя бы 8 своих ходов без подсказки. Она приблизительная и не равна официальному рейтингу.')]);
   draw();
 }
+/* ---------- дебют против бота ---------- */
+/* бот играет выбранный дебют по теории; когда ты отходишь от линии, дальше он играет сам */
+function drillLines(o,sel){
+  var all=[{n:'Основная линия',m:o.m}].concat((o.vars||[]).map(function(v){return {n:v.n,m:o.m.slice(0,v.at).concat(v.m)};}));
+  all=all.map(function(l){var p=new Chess.Pos();return {n:l.n,u:l.m.map(function(x){var m=p.parse(x[0]),u=p.uci(m);p.make(m);return u;})};});
+  return sel==='all'||sel==null?all:[all[sel]];
+}
+function drillIntro(d,me){var bot=me>0?'чёрных':'белых';
+  if(d.style)return 'Соперник в стиле «'+d.style+'»: сегодня он играет «'+d.o.name+'» за '+bot+'. '+(me>0?'Твой ход.':'Бот ходит первым.')+' После дебюта он играет сам.';
+  return 'Тренировка: «'+d.o.name+'». Бот играет за '+bot+' и ведёт дебют по теории'+(d.sel==='all'?' (вариацию выбирает случайно)':'')+'. '+(me>0?'Твой ход.':'Бот ходит первым.')+' Когда выйдешь из теории или она закончится, бот продолжит сам.';}
+function drillPick(game){var d=game.drill;if(!d)return null;var h0=game.hist.map(function(r){return r.uci;}),n=h0.length;
+  var c=d.lines.filter(function(l){return l.u.length>n&&h0.every(function(u,i){return l.u[i]===u;});});
+  return c.length?c[Math.floor(Math.random()*c.length)].u[n]:null;}
+function drillNote(game,ply){var d=game.drill;if(!d)return null;var h0=game.hist.slice(0,ply).map(function(r){return r.uci;}),rec=game.hist[ply];
+  var c=d.lines.filter(function(l){return l.u.length>ply&&h0.every(function(u,i){return l.u[i]===u;});});if(!c.length)return null;
+  var ok=c.filter(function(l){return l.u[ply]===rec.uci;});
+  if(ok.length)return h('p',{class:'note'},'Ты в теории: «'+ok[0].n+'».');
+  var q=new Chess.Pos(rec.fen),m=q.find(c[0].u[ply]);
+  return h('p',{class:'note'},'Ты вышел из теории. В линии «'+c[0].n+'» здесь играют '+(m?ru(q.san(m)):'другой ход')+'. Можно отменить ход и попробовать его. Бот дальше играет сам.');}
+function drillPicker(){
+  var q='',side='all',wrap=h('div');
+  function draw(){wrap.textContent='';var t=q.toLowerCase(),rows=OPENINGS.filter(function(o){return (side==='all'||o.side===side)&&(!t||o.name.toLowerCase().indexOf(t)>=0);}).sort(function(a,b){return a.lvl-b.lvl||a.name.localeCompare(b.name,'ru');});
+    add(wrap,rows.length?list(rows.map(function(o){return {t:o.name,s:'Вариаций: '+(1+(o.vars||[]).length)+' · '+o.m.slice(0,4).map(function(x){return ru(x[0]);}).join(' '),go:function(){show(drillSetup(o,null,function(){show(drillPicker,'play');}),'play');}};})):h('p',null,'Ничего не нашлось.'));}
+  var search=h('input',{type:'search',class:'search',placeholder:'Поиск дебюта','aria-label':'Поиск дебюта'});search.oninput=function(){q=search.value.trim();draw();};
+  head('Дебют против бота',function(){show(playSetup,'play');});
+  add(view,[h('p',null,'Выбери дебют: бот сыграет его по теории, а ты учишься отвечать или играть за него.'),search,segmented([['all','Любой цвет'],['w','За белых'],['b','За чёрных']],side,function(v){side=v;draw();}),wrap]);draw();
+}
+function drillSetup(o,vi,back){return function(){
+  var mode='against',sel=vi==null?'all':vi+1,level=S.level==null?recLevel():S.level;
+  var opSel=h('select',{class:'search','aria-label':'Вариация бота'});
+  [['all','Любая вариация (случайно)'],['0','Основная линия']].concat((o.vars||[]).map(function(v,k){return [String(k+1),v.n];})).forEach(function(x){var op=h('option',{value:x[0]},x[1]);if(String(sel)===x[0])op.selected=true;opSel.appendChild(op);});
+  opSel.onchange=function(){sel=opSel.value==='all'?'all':+opSel.value;};
+  var lvSel=h('select',{class:'search','aria-label':'Сила бота после теории'});
+  Chess.LEVELS.forEach(function(L,i){var op=h('option',{value:String(i)},L.name+' · примерно '+L.elo);if(i===level)op.selected=true;lvSel.appendChild(op);});
+  lvSel.onchange=function(){level=+lvSel.value;};
+  var opSide=o.side==='w'?'белых':'чёрных',other=o.side==='w'?'чёрных':'белых';
+  function txt(){return mode==='against'?'Бот играет дебют за '+opSide+', ты за '+other+'. Учишься отвечать на него.':'Ты играешь дебют за '+opSide+', бот отвечает по теории за '+other+'.';}
+  var note=h('p',{class:'note',role:'status'},txt());
+  head(o.name,back);
+  add(view,[h('p',null,o.idea),h('h3',null,'Кто за кого'),
+    segmented([['against','Против дебюта'],['with','За дебют']],mode,function(v){mode=v;note.textContent=txt();}),note,
+    h('h3',null,'Вариация, которую играет бот'),opSel,h('h3',null,'Сила бота после теории'),lvSel,
+    btn('Начать тренировку',function(){
+      if(G&&!G.over){toast('Сначала доиграй партию или сдайся');show(gameView,'play');return;}
+      startGame({color:mode==='against'?(o.side==='w'?'b':'w'):o.side,level:level,drill:{o:o,sel:sel,lines:drillLines(o,sel)}});},'wide primary')]);
+};}
+/* ---------- слабые места в дебютах и повтор позиции ---------- */
+function theoryNext(hist){var sans=hist.map(function(r){return r.san.replace(/[+#]/g,'');}),best=null;
+  OPENINGS.forEach(function(o){[o.m].concat((o.vars||[]).map(function(v){return o.m.slice(0,v.at).concat(v.m);})).forEach(function(l){
+    if(!best&&l.length>sans.length&&sans.every(function(x,i){return l[i][0].replace(/[+#]/g,'')===x;}))best={o:o,san:l[sans.length][0]};});});return best;}
+function noteDeviation(game,ply){
+  if(game.custom||ply<1||ply>24)return;var rec=game.hist[ply];if(!rec||rec.by!=='me')return;
+  var before=game.hist.slice(0,ply),th=theoryNext(before);if(!th)return;
+  var inNow=inTheory(game.hist.slice(0,ply+1)),key=rec.fen,d=S.dev[key];
+  if(inNow){if(d){d.ok=(d.ok||0)+1;if(d.ok>=2)delete S.dev[key];save();}return;}
+  var q=new Chess.Pos(rec.fen),mm=q.parse(th.san);
+  S.dev[key]={fen:key,m:before.map(function(r){return r.uci;}).join(' '),me:game.me,op:th.o.name,my:rec.san,th:mm?q.san(mm):th.san,thu:mm?q.uci(mm):'',n:(d?d.n:0)+1,t:Date.now(),ok:0};
+  var ks=Object.keys(S.dev);if(ks.length>40){ks.sort(function(a,b){return S.dev[a].t-S.dev[b].t;});delete S.dev[ks[0]];}
+  save();}
+function startFromMoves(ucis,color,name,msg,level){
+  var p=new Chess.Pos(),M=[];ucis.forEach(function(u){var m=p.find(u);if(!m)return;M.push([p.san(m),'']);p.make(m);});
+  startGame({color:color>0?'w':'b',level:level==null?(S.level==null?recLevel():S.level):level,msg:msg,line:{name:name,plan:[],m:M}});}
+function weakOpenings(){
+  head('Слабые места в дебютах',function(){show(playSetup,'play');});
+  var rows=Object.keys(S.dev).map(function(k){return S.dev[k];}).sort(function(a,b){return b.n-a.n||b.t-a.t;});
+  if(!rows.length){add(view,[h('p',null,'Пока пусто. Когда ты в партии выйдешь из дебютной теории раньше времени, я запомню позицию и предложу потренировать её. Если дважды подряд сыграешь теоретический ход, позиция уйдёт из списка.'),btn('Дебют против бота',function(){show(drillPicker,'play');},'wide primary')]);return;}
+  add(view,[h('p',null,'Позиции, где ты выходил из теории. Нажми, чтобы сыграть её против бота.'),list(rows.map(function(d){
+    return {t:d.op,s:'Сыграл '+ru(d.my)+', по теории '+ru(d.th)+' · раз: '+d.n,badge:d.ok?'Верно '+d.ok+'/2':null,go:function(){
+      startFromMoves(d.m?d.m.split(' '):[],d.me,d.op,'Тренировка слабого места: «'+d.op+'». По теории здесь играют '+ru(d.th)+'. Ты в прошлый раз сыграл '+ru(d.my)+'. Попробуй теоретический ход.');}};}))]);}
+/* ---------- эндшпиль ---------- */
+var ENDGAMES=[
+ {id:'kq',t:'Мат ферзём и королём',fen:'4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1',me:'w',goal:'Поставь мат',idea:['Ферзь запирает короля на краю доски, но не ставит пат: у соперника всегда должен оставаться ход.','Сначала сузь коробку ферзём на расстоянии коня от короля.','Подведи своего короля. Мат ставит ферзь рядом с королём, которого прикрывает твой король.']},
+ {id:'kr',t:'Мат ладьёй и королём',fen:'8/8/8/4k3/8/8/8/R3K3 w - - 0 1',me:'w',goal:'Поставь мат',idea:['Ладья отрезает короля по линии, твой король подходит в оппозицию.','Когда короли стоят друг против друга через одно поле, ладья даёт шах и король отступает к краю.','Мат ставится на краю доски. Следи, чтобы ладью нельзя было забрать.']},
+ {id:'rr',t:'Мат двумя ладьями («лесенка»)',fen:'4k3/8/8/8/8/8/R7/1R2K3 w - - 0 1',me:'w',goal:'Поставь мат',idea:['Одна ладья шахует по линии, другая отрезает следующую линию.','Ладьи ходят по очереди и «шагают» к краю доски, как по лесенке.','Держи ладьи на расстоянии друг от друга, чтобы король не мог атаковать их.']},
+ {id:'kp',t:'Король и пешка: король впереди пешки',fen:'4k3/8/4K3/4P3/8/8/8/8 w - - 0 1',me:'w',goal:'Проведи пешку в ферзи',idea:['Если твой король стоит на шестой горизонтали перед пешкой, ты выигрываешь при любом ходе.','Держи короля впереди пешки и оттесняй короля соперника.','Осторожно с патом: когда пешка на седьмой, не запри короля соперника без ходов.']},
+ {id:'lucena',t:'Позиция Лусены',fen:'1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1',me:'w',goal:'Выиграй: проведи пешку в ферзи',idea:['Самая важная выигранная позиция ладейного эндшпиля.','Строим «мост»: ладья идёт на четвёртую горизонталь (Лc4).','Король выходит из-под шахов, прячась за ладьёй, и пешка превращается.']},
+ {id:'philidor',t:'Позиция Филидора (защита)',fen:'4k3/8/r7/4PK2/8/8/8/R7 b - - 0 1',me:'b',goal:'Удержи ничью',idea:['Ты играешь за защищающуюся сторону. Ладья держится на шестой горизонтали и не пускает короля соперника вперёд.','Когда пешка пойдёт на шестую, ладья уходит назад и даёт шахи сзади.','Не допусти, чтобы король соперника зашёл на шестую горизонталь.']}];
+function endgames(){
+  head('Эндшпиль',function(){show(playSetup,'play');});
+  add(view,[h('p',null,'Позиции, которые нужно уметь доводить до конца. Прочитай идею и сыграй позицию против бота.'),list(ENDGAMES.map(function(e){return {t:e.t,s:e.goal+' · ты за '+(e.me==='w'?'белых':'чёрных'),go:function(){show(endgameView(e),'play');}};}))]);}
+function endgameView(e){return function(){
+  var bb=boardBlock(),p=new Chess.Pos(e.fen);bb.eval(false);bb.set({pos:p,flip:e.me==='b'});
+  head(e.t,function(){show(endgames,'play');});
+  add(view,[bb.el,h('h3',null,'Задача: '+e.goal),h('ul',{class:'why'},e.idea.map(function(t){return h('li',null,t);})),
+    btn('Сыграть эту позицию против бота',function(){startGame({fen:e.fen,color:e.me,level:S.level==null?recLevel():S.level,name:e.t,msg:'Эндшпиль: '+e.t+'. '+e.goal+'. '+e.idea[0]});},'wide primary'),
+    h('p',{class:'note'},'Партия из такой позиции не влияет на оценку уровня.')]);};}
+/* ---------- импорт партии (PGN) и резервная копия ---------- */
+function parsePgn(text){
+  var tags={};text.replace(/^\s*\[(\w+)\s+"([^"]*)"\]\s*$/gm,function(_,k,v){tags[k]=v;return '';});
+  if(tags.FEN||tags.SetUp==='1')return {err:'Партии из особой начальной позиции пока не поддерживаются.'};
+  var body=text.replace(/^\s*\[.*\]\s*$/gm,' ').replace(/\{[^}]*\}/g,' ').replace(/;[^\n]*/g,' ');
+  for(var k=0;k<6;k++)body=body.replace(/\([^()]*\)/g,' ');
+  body=body.replace(/\$\d+/g,' ').replace(/\d+\.(\.\.)?/g,' ').replace(/\s+/g,' ').trim();
+  var toks=body.split(' ').filter(function(t){return t&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t);}),p=new Chess.Pos(),ucis=[];
+  for(var i=0;i<toks.length;i++){var t=toks[i].replace(/[!?]+$/,'').replace(/^0-0-0$/,'O-O-O').replace(/^0-0$/,'O-O'),m=null;
+    try{m=p.parse(t);}catch(e){m=null;}
+    if(!m)return {err:'Не получилось прочитать ход «'+toks[i]+'» (ход '+(Math.floor(i/2)+1)+'). Проверь, что вставлен весь текст партии.'};
+    ucis.push(p.uci(m));p.make(m);}
+  if(ucis.length<2)return {err:'В тексте не нашлось партии. Вставь ходы, например: 1. e4 e5 2. Nf3 Nc6'};
+  return {tags:tags,ucis:ucis,res:tags.Result||((text.match(/(1-0|0-1|1\/2-1\/2)\s*$/)||[])[1])||'*'};}
+function importView(){
+  head('Импорт партии',function(){show(playSetup,'play');});
+  var box=h('textarea',{class:'pgn',rows:'9','aria-label':'Партия в формате PGN',placeholder:'Вставь партию из Lichess или Chess.com: ходы 1. e4 e5 2. Nf3 ...',spellcheck:'false'}),me=1,note=h('p',{class:'note',role:'status'});
+  add(view,[h('p',null,'Вставь партию в формате PGN: я разберу её так же, как твои партии с ботом. Ходы разбираются по очереди, когда ты их листаешь.'),box,h('h3',null,'За кого ты играл'),
+    segmented([['1','Белыми'],['-1','Чёрными']],'1',function(v){me=+v;}),
+    btn('Разобрать партию',function(){var r=parsePgn(box.value);if(r.err){note.textContent=r.err;return;}
+      var p=new Chess.Pos(),sans=[],b=0;r.ucis.forEach(function(u){var m=p.find(u);sans.push({san:p.san(m)});p.make(m);});
+      for(var n=r.ucis.length;n>0;n--)if(inTheory(sans.slice(0,n))){b=n;break;}
+      var res=r.res==='1-0'?(me>0?'win':'loss'):r.res==='0-1'?(me>0?'loss':'win'):r.res==='1/2-1/2'?'draw':'open';
+      var bk=(function(){var best=null,len=0;OPENINGS.forEach(function(o){var q=0;while(q<r.ucis.length&&q<o.m.length){var pp=new Chess.Pos(),ok=true;for(var z=0;z<=q;z++){var mm=pp.parse(o.m[z][0]);if(pp.uci(mm)!==r.ucis[z]){ok=false;break;}pp.make(mm);}if(!ok)break;q++;}if(q>len){len=q;best=o;}});return best&&len>=3?best.name:null;})();
+      var rec={id:Date.now(),d:Date.now(),r:res,why:'Импортированная партия'+(r.tags.White?' ('+r.tags.White+' — '+(r.tags.Black||'?')+')':''),me:me,lv:5,op:bk,c:1,imp:1,m:r.ucis.join(' '),b:b,e:{},acc:null,est:null};
+      S.history.unshift(rec);trimHistory();save();show(reviewView(rec.id,-1,function(){show(importView,'play');}),'play');},'wide primary'),note,
+    h('p',{class:'note'},'Импортированные партии не влияют на оценку уровня.')]);}
+function remindersView(){
+  head('Напоминания',function(){show(home,'home');});
+  var note=h('p',{class:'note',role:'status'});
+  function set(hr){S.remind=hr;save();try{window.SoraAndroid.reminderSet(hr==null?-1:hr,'Время тренировки: реши задачу дня и сыграй партию с ботом.');}catch(e){}
+    note.textContent=hr==null?'Напоминания выключены.':'Буду напоминать каждый день в '+hr+':00. Если уведомления не приходят, разреши их для приложения в настройках телефона.';}
+  add(view,[h('p',null,'Одно уведомление в день, чтобы не терять серию занятий.'),segmented([['off','Выкл'],['9','9:00'],['12','12:00'],['18','18:00'],['20','20:00']],S.remind==null?'off':String(S.remind),function(v){set(v==='off'?null:+v);}),note]);}
+function backupView(){
+  head('Резервная копия',function(){show(home,'home');});
+  var out=h('textarea',{class:'pgn',readonly:'',rows:'5','aria-label':'Копия прогресса',spellcheck:'false'}),inp=h('textarea',{class:'pgn',rows:'5','aria-label':'Вставь копию прогресса',placeholder:'Вставь сюда текст копии',spellcheck:'false'}),note=h('p',{class:'note',role:'status'}),armed=false;
+  function dump(){return JSON.stringify(S);}
+  out.value=dump();
+  var restore=btn('Восстановить из копии',function(){var d=null;try{d=JSON.parse(inp.value.trim());}catch(e){}
+    if(!d||d.v!==1){note.textContent='Это не похоже на копию прогресса. Нужен весь текст целиком.';return;}
+    if(!armed){armed=true;restore.textContent='Точно заменить текущий прогресс?';setTimeout(function(){armed=false;restore.textContent='Восстановить из копии';},4000);return;}
+    merge(d);save();toast('Прогресс восстановлен');show(home,'home');},'wide danger');
+  add(view,[h('p',null,'Скопируй текст и сохрани его в заметки или отправь себе. На другом телефоне вставь его ниже, и прогресс вернётся: рейтинг, история, пройденные дебюты и задачи.'),
+    btn('Скопировать копию прогресса',function(){var t=dump();try{if(window.SoraAndroid){window.SoraAndroid.copy(t);note.textContent='Скопировано.';return;}navigator.clipboard.writeText(t).then(function(){note.textContent='Скопировано.';},function(){out.focus();out.select();note.textContent='Текст выделен, выбери «Копировать».';});}catch(e){out.focus();out.select();}},'wide primary'),
+    window.SoraAndroid?null:btn('Скачать файлом',function(){var a=h('a',{href:URL.createObjectURL(new Blob([dump()],{type:'application/json'})),download:'sora-chess-backup.json'});document.body.appendChild(a);a.click();a.remove();},'wide'),
+    out,h('h3',null,'Восстановить'),inp,restore,note]);}
 function startGame(cfg){
   if(G&&!G.over&&G.rid)toast('Прошлая партия сохранена в истории');
-  G={rid:null,flags:{},graph:{},cp:0,show:null,view:null,redo:{},me:cfg.color==='w'?1:-1,level:cfg.level,pos:new Chess.Pos(),hist:[],evals:[],pending:[],seen:{},over:null,busy:false,hint:null,msg:null,line:cfg.line||null,custom:!!cfg.line,date:new Date()};
+  G={rid:null,flags:{},graph:{},cp:0,show:null,view:null,redo:{},me:cfg.color==='w'?1:-1,level:cfg.level,pos:new Chess.Pos(),hist:[],evals:[],pending:[],seen:{},over:null,busy:false,hint:null,msg:null,line:cfg.line||(cfg.fen?{name:cfg.name||'Позиция',plan:[]}:null),custom:!!cfg.line||!!cfg.fen,drill:cfg.drill||null,clock:null,date:new Date()};
+  if(cfg.clock&&CLOCKS[cfg.clock]&&CLOCKS[cfg.clock][1]){var cc=CLOCKS[cfg.clock];G.clock={w:cc[1]*1000,b:cc[1]*1000,inc:cc[2]*1000,last:Date.now()};}
+  if(cfg.fen)G.pos=new Chess.Pos(cfg.fen);
   G.seen[G.pos.key()]=1;
   if(cfg.line)cfg.line.m.forEach(function(x){var m=G.pos.parse(x[0]);push(m,'book');});
-  G.msg=[cfg.line?'Позиция из дебюта «'+cfg.line.name+'». Играй по плану: '+cfg.line.plan[0]+'.':'Удачной партии! Борись за центр, развивай фигуры и спрячь короля.'];
+  G.msg=[cfg.msg?cfg.msg:cfg.drill?drillIntro(cfg.drill,G.me):cfg.line?'Позиция из дебюта «'+cfg.line.name+'». Играй по плану: '+cfg.line.plan[0]+'.':'Удачной партии! Борись за центр, развивай фигуры и спрячь короля.'];
   show(gameView,'play');botTurn();
 }
-function push(m,by){var p=G.pos,rec={fen:p.fen(),uci:p.uci(m),san:p.san(m),move:m,by:by};p.make(m);rec.undo=p.key();G.seen[rec.undo]=(G.seen[rec.undo]||0)+1;G.hist.push(rec);return rec;}
+/* звуки: короткие сигналы, которые рисует сам браузер */
+var AC=null;
+function sfx(kind){if(S.sound===false)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  var t=AC.currentTime,tones={move:[[260,0.07]],cap:[[170,0.05],[120,0.1]],check:[[520,0.08],[780,0.12]],end:[[520,0.14],[390,0.14],[260,0.3]]}[kind]||[],at=t;
+  tones.forEach(function(x){var o=AC.createOscillator(),g=AC.createGain();o.type=kind==='cap'?'square':'triangle';o.frequency.value=x[0];g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(0.22,at+0.008);g.gain.exponentialRampToValueAtTime(0.0001,at+x[1]);o.connect(g);g.connect(AC.destination);o.start(at);o.stop(at+x[1]+0.02);at+=x[1]*0.8;});}catch(e){}}
+function soundToggle(){var c=h('input',{type:'checkbox',id:'snd',onchange:function(){S.sound=c.checked;save();if(S.sound)sfx('move');}});c.checked=S.sound!==false;return h('label',{class:'toggle'},c,' Звуки ходов');}
+/* часы партии */
+var CLOCKS={none:['Без часов',0,0],'3+2':['3 мин + 2 сек',180,2],'5+3':['5 мин + 3 сек',300,3],'10+0':['10 минут',600,0],'15+10':['15 мин + 10 сек',900,10]};
+function fmtClock(ms){ms=Math.max(0,Math.ceil(ms/1000));return Math.floor(ms/60)+':'+('0'+ms%60).slice(-2);}
+function clockShow(){if(!G||!G.clockEl)return;var c=G.clock;G.clockEl.hidden=!c;if(c)G.clockEl.textContent='Бот '+fmtClock(c[G.me>0?'b':'w'])+'  ·  Ты '+fmtClock(c[G.me>0?'w':'b']);}
+function clockTick(){var g=G;if(!g||!g.clock||g.over)return;var now=Date.now(),dt=Math.min(3000,now-g.clock.last);g.clock.last=now;if(g.viewId!==alive)return;
+  var side=g.pos.turn>0?'w':'b';g.clock[side]-=dt;clockShow();
+  if(g.clock[side]<=0){g.clock[side]=0;clockShow();var mine=g.pos.turn===g.me;sfx('end');finish(mine?'loss':'win',mine?'У тебя закончилось время.':'У бота закончилось время.');paint();}}
+setInterval(clockTick,250);
+function push(m,by){var p=G.pos,cap=!!p.b[m.to]||(Math.abs(p.b[m.from])===1&&(m.from&7)!==(m.to&7)),rec={fen:p.fen(),uci:p.uci(m),san:p.san(m),move:m,by:by};
+  if(G.clock&&by!=='book'){clockTick();G.clock[p.turn>0?'w':'b']+=G.clock.inc;G.clock.last=Date.now();}
+  p.make(m);rec.undo=p.key();G.seen[rec.undo]=(G.seen[rec.undo]||0)+1;G.hist.push(rec);if(by!=='book')sfx(p.inCheck()?'check':cap?'cap':'move');return rec;}
 var paint=function(){};
 function bookName(){var sans=G.hist.map(function(r){return r.san.replace(/[+#]/g,'');}),best=null,len=0;
   OPENINGS.forEach(function(o){var n=0;while(n<sans.length&&n<o.m.length&&o.m[n][0].replace(/[+#]/g,'')===sans[n])n++;if(n>len){len=n;best=o;}});
@@ -2407,6 +2597,7 @@ function playerMove(m){
 }
 /* расчёт моего хода номер ply; результат сразу уходит в историю матчей */
 function analyzePly(game,ply){
+  noteDeviation(game,ply);
   var rec=game.hist[ply],before=new Chess.Pos(rec.fen),m=rec.move,flags=game.flags[ply]||0,book=!game.custom&&inTheory(game.hist.slice(0,ply+1));
   var job=engine({type:'analyze',fen:rec.fen,played:rec.uci,time:800}).then(function(a){
     /* ход успели отменить: он нигде не учитывается */
@@ -2416,6 +2607,7 @@ function analyzePly(game,ply){
     game.cp=a.playedScore*before.turn;
     if(S.comments)game.msg=gameNodes(game,rec);
     else game.msg=['Твой ход записан. Разберём после партии.'];
+    var dn=drillNote(game,ply);if(dn)game.msg=game.msg.concat([dn]);
     paint();
   });
   game.pending.push(job);
@@ -2485,7 +2677,8 @@ function viewNodes(game,k){
   return [head,h('p',{class:'words'},Coach.words(p,r.uci)),mine&&seen?h('p',{class:'note'},'Этот ход ещё разбирается.'):null,explainNodes(ex),mine?null:h('p',{class:'note'},'Плюсы и минусы показаны с точки зрения соперника.'),back];}
 function botTurn(){
   var game=G;if(game.over||game.pos.turn===game.me)return;game.busy=true;paint();var t=Date.now(),fen=game.pos.fen();
-  engine({type:'bot',fen:fen,level:game.level,seen:game.seen}).then(function(u){
+  var bu=drillPick(game);
+  (bu?Promise.resolve(bu):engine({type:'bot',fen:fen,level:game.level,seen:game.seen})).then(function(u){
     setTimeout(function(){if(G!==game||game.over)return;var m=game.pos.find(u);if(!m)m=game.pos.legal()[0];push(m,'bot');game.busy=false;syncRecord(game);checkEnd();paint();},Math.max(0,600-(Date.now()-t)));});
 }
 /* PGN всегда с английскими буквами фигур: так его читают другие программы */
@@ -2500,9 +2693,9 @@ function pgnNodes(text){var box=h('textarea',{class:'pgn',readonly:'',rows:'9','
   function manual(){box.focus();box.select();note.textContent='Скопировать само не получилось: текст выделен, выбери «Копировать».';}
   return [btn('Скопировать PGN',function(){box.hidden=false;note.textContent='';try{if(window.SoraAndroid){window.SoraAndroid.copy(text);note.textContent='PGN скопирован. Вставь его в анализ на Chess.com или Lichess.';return;}navigator.clipboard.writeText(text).then(function(){note.textContent='PGN скопирован. Вставь его в анализ на Chess.com или Lichess.';},manual);}catch(e){manual();}},'wide'),note,box];}
 function finish(result,why){
-  var game=G;game.over={result:result,why:why,report:null};game.busy=false;game.show=null;game.view=null;game.pgn=makePgn(game);
+  var game=G;if(!game.over&&why.indexOf('закончилось время')<0)sfx('end');game.over={result:result,why:why,report:null};game.busy=false;game.show=null;game.view=null;game.pgn=makePgn(game);
   /* партия попадает в историю сразу, а оценки ходов дописываются, когда движок закончит */
-  syncRecord(game);
+  syncRecord(game);markDay();save();
   Promise.all(game.pending).then(function(){
     var own=game.evals.filter(function(e){return !e.assisted;}),ev=own.filter(function(e){return e.g!=='book'&&!e.forced;}),strong=ev.length>0&&ev.every(function(e){return e.a.engine==='sf';}),counts={},tags={},sum=0,ph={};
     Coach.ORDER.forEach(function(k){counts[k]=0;});
@@ -2523,6 +2716,14 @@ function graphNode(g){var keys=Object.keys(g).map(Number).sort(function(a,b){ret
   var max=keys[keys.length-1],s=svg('svg',{viewBox:'0 0 100 40',preserveAspectRatio:'none',class:'graph',role:'img','aria-label':'График оценки по ходу партии: выше середины перевес белых'}),pts=keys.map(function(k){var v=Math.max(-600,Math.min(600,g[k]));return (k/max*100).toFixed(1)+','+(20-v/600*19).toFixed(1);});
   s.appendChild(svg('polygon',{points:'0,40 '+pts.join(' ')+' 100,40'}));s.appendChild(svg('line',{x1:0,y1:20,x2:100,y2:20}));return s;}
 function countsNode(c,fn,active){return h('div',{class:'counts'},Coach.ORDER.map(function(k){return h('button',{type:'button',class:'k-'+k+(active===k?' on':''),onclick:function(){fn(k);}},h('em',null,Coach.GR[k].s),h('b',null,String(c[k]||0)),h('small',null,{blun:'Зевки',mist:'Ошибки',miss:'Упущено',inacc:'Неточн.',book:'Теория',good:'Хорошие',great:'Отличные',best:'Лучшие',brill:'Брильянты'}[k]));}));}
+/* итог партии: три самые заметные характеристики из всех */
+var HL_W={brill:100,blun:95,miss:90,mist:80,best:70,great:60,inacc:50,good:40};
+var HL_T={brill:['брильянт','брильянта','брильянтов'],blun:['зевок','зевка','зевков'],miss:['упущенная возможность','упущенные возможности','упущенных возможностей'],mist:['ошибка','ошибки','ошибок'],best:['лучший ход','лучших хода','лучших ходов'],great:['отличный ход','отличных хода','отличных ходов'],inacc:['неточность','неточности','неточностей'],good:['хороший ход','хороших хода','хороших ходов']};
+function highlightsNode(c,fn){
+  var top=Object.keys(HL_W).filter(function(k){return c[k]>0;}).sort(function(a,b){return HL_W[b]-HL_W[a];}).slice(0,3);
+  if(!top.length)return null;
+  return h('div',null,h('h3',null,'Итог партии'),h('div',{class:'counts',style:'grid-template-columns:repeat('+top.length+',minmax(0,1fr))'},top.map(function(k){var n=c[k],t=HL_T[k];
+    return h('button',{type:'button',class:'k-'+k,onclick:function(){fn(k);}},h('em',null,Coach.GR[k].s),h('b',null,String(n)),h('small',null,Coach.plural(n,t[0],t[1],t[2])));})));}
 function reportNodes(game){
   var o=game.over,r=o.report,title={win:'Победа!',loss:'Поражение',draw:'Ничья'}[o.result];
   if(!r)return [h('h3',null,title),h('p',null,o.why+' Разбираю партию…')].concat(pgnNodes(game.pgn));
@@ -2531,7 +2732,7 @@ function reportNodes(game){
   var back=function(){show(gameView,'play');};
   return [h('section',{class:'report'},h('h3',null,title+'. '+o.why),
     game.rid?btn('Разбор партии ход за ходом',function(){show(reviewView(game.rid,-1,back),'play');},'wide primary'):null,
-    graphNode(game.graph),countsNode(r.counts,function(k){if(!game.rid)return;revFilter=k;show(reviewList(game.rid,back),'play');}),
+    highlightsNode(r.counts,function(k){if(!game.rid)return;revFilter=k;show(reviewList(game.rid,back),'play');}),graphNode(game.graph),countsNode(r.counts,function(k){if(!game.rid)return;revFilter=k;show(reviewList(game.rid,back),'play');}),
     h('p',{class:'note'},'Отменённые ходы не считаются.'+(r.skipped?' Ходы с подсказкой и переигранные после отмены ('+r.skipped+') есть в разборе, но на оценку уровня не влияют.':'')),
     r.n?h('div',{class:'stats two'},h('div',null,h('b',null,r.acc+'%'),h('small',null,'точность твоих ходов')),h('div',null,h('b',null,(r.acpl/100).toFixed(2)),h('small',null,'средняя потеря за ход, пешки'))):null,
     r.rated?h('div',{class:'big'},'≈ '+r.est,h('small',null,' за эту партию')):h('p',null,game.custom?'Партия из дебютной позиции не влияет на оценку уровня.':'Слишком мало своих ходов без подсказок и отмен ('+r.n+' из 8), оценка уровня не менялась.'),
@@ -2552,14 +2753,15 @@ function gameView(){
     fwd=h('button',{type:'button',class:'nav','aria-label':'Ход вперёд',onclick:function(){if(G.view!=null)go(G.view+1);}},'›');
   function go(k){if(!G.hist.length)return;k=Math.max(-1,Math.min(G.hist.length-1,k));if(k===G.hist.length-1&&!G.over)k=null;G.view=k;G.show=null;paint();}
   var com=h('input',{type:'checkbox',id:'com',onchange:function(){S.comments=com.checked;save();paint();}});com.checked=S.comments;
+  G.clockEl=h('div',{class:'note clock',role:'timer'});G.viewId=id;clockShow();if(G.clock)G.clock.last=Date.now();
   head('Игра с ботом',function(){show(playSetup,'play');});
   var arr=h('input',{type:'checkbox',id:'arr',onchange:function(){S.arrows=arr.checked;save();paint();}});arr.checked=S.arrows;
-  add(view,[top,bb.el,h('div',{class:'striprow'},back,moves,fwd),sora.el,rep,askBox(function(){var mv=null,upto=G.view==null?G.hist.length-1:G.view,p=G.view==null?G.pos:posAfter(G,G.view);
+  add(view,[top,G.clockEl,bb.el,h('div',{class:'striprow'},back,moves,fwd),sora.el,rep,askBox(function(){var mv=null,upto=G.view==null?G.hist.length-1:G.view,p=G.view==null?G.pos:posAfter(G,G.view);
       for(var k=upto;k>=0;k--)if(G.hist[k].by==='me'){mv=G.hist[k];break;}
       var R=mv&&mv.ev&&WHY[mv.ev.g]?Coach.reason(new Chess.Pos(mv.fen),mv.uci,mv.ev.a):null,why=R?R.text.join(' '):'';
       return {text:posContext(p,'Ученик играет за '+(G.me>0?'белых':'чёрных')+'. Партия: '+G.hist.slice(0,upto+1).map(function(r){return r.san;}).join(' ')+(mv?'\nПоследний ход ученика: '+mv.san+(mv.ev?' (оценка: '+Coach.GR[mv.ev.g].t+')':''):'')+
         (why?'\nПозиция до этого хода: '+mv.fen+'\nПочему такая оценка (по расчёту): '+why+'\nВариант после этого хода: '+mv.ev.a.playedLine.join(' ')+'\nЛучше было: '+mv.ev.a.bestSan+', вариант: '+mv.ev.a.line.join(' '):'')+(G.lastA&&G.view==null?'\nДвижок советует: '+G.lastA:'')),pos:p,side:G.me,explain:why||(G.over?'':sora.text())};}),
-    h('label',{class:'toggle'},com,' Комментарии и полоса оценки'),h('label',{class:'toggle'},arr,' Стрелка последнего хода')]);
+    h('label',{class:'toggle'},com,' Комментарии и полоса оценки'),h('label',{class:'toggle'},arr,' Стрелка последнего хода'),soundToggle()]);
   var armed=false;
   paint=function(){
     if(id!==alive||G!==game)return;var p=G.pos,last=G.hist[G.hist.length-1],bk=bookName(),alt=G.show,v=G.view,mine=null;
@@ -2600,7 +2802,7 @@ function unpackA(x){return x?{engine:x[0]?'sf':'own',best:x[1],bestSan:x[2],best
 function trimHistory(){var H=S.history;while(H.length>HIST_MAX)H.pop();var size=JSON.stringify(H).length;
   for(var i=H.length-1;i>0&&size>HIST_SIZE;i--){var g=H[i],was=JSON.stringify(g).length;for(var k in g.e)g.e[k][3]=0;size-=was-JSON.stringify(g).length;}
   while(H.length>1&&size>HIST_SIZE)size-=JSON.stringify(H.pop()).length+1;}
-function gameRecord(game){var bk=game===G&&bookName();return {id:game.date.getTime(),d:game.date.getTime(),r:game.over?game.over.result:'open',why:game.over?game.over.why:'',me:game.me,lv:game.level,op:game.line?game.line.name:bk?bk.o.name:null,c:game.custom?1:0,
+function gameRecord(game){var bk=game===G&&bookName();return {id:game.date.getTime(),d:game.date.getTime(),r:game.over?game.over.result:'open',why:game.over?game.over.why:'',me:game.me,lv:game.level,op:game.line?game.line.name:game.drill?game.drill.o.name:bk?bk.o.name:null,c:game.custom?1:0,
   m:game.hist.map(function(r){return r.uci;}).join(' '),b:game.hist.filter(function(r){return r.by==='book';}).length,f:game.hist[0]&&game.hist[0].fen!==new Chess.Pos().fen()?game.hist[0].fen:undefined,e:{},acc:null,est:null};}
 /* ходы партии, восстановленные из записи */
 function startPos(rec){return rec.f?new Chess.Pos(rec.f):new Chess.Pos();}
@@ -2633,7 +2835,7 @@ var RES={win:'Победа',loss:'Поражение',draw:'Ничья',open:'Н
 function dateRu(t){var d=new Date(t),two=function(n){return (n<10?'0':'')+n;};return d.getDate()+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][d.getMonth()]+', '+two(d.getHours())+':'+two(d.getMinutes());}
 function gameRows(games,back){return h('div',{class:'list'},games.map(function(g){var L=Chess.LEVELS[g.lv],n=g.m?Math.ceil(g.m.split(' ').length/2):0;
   return h('button',{type:'button',class:'item game',onclick:function(){if(!g.m){toast('Ходы этой партии не сохранились');return;}show(reviewView(g.id,-1,back),tab);}},h('em',{class:'res r-'+g.r,'aria-hidden':'true'},MARK[g.r]),
-    h('span',{class:'grow'},h('b',null,RES[g.r]+' · '+L.name+' ≈'+L.elo),h('small',null,dateRu(g.d)+(g.me?' · '+(g.me>0?'белыми':'чёрными'):'')+(n?' · '+n+' '+Coach.plural(n,'ход','хода','ходов'):'')+(g.acc!=null?' · точность '+g.acc+'%':'')),g.op?h('small',null,g.op):null,g.m?null:h('small',null,'Из прошлой версии: ходы не сохранились')),
+    h('span',{class:'grow'},h('b',null,RES[g.r]+' · '+(g.imp?'Импорт':L.name+' ≈'+L.elo)),h('small',null,dateRu(g.d)+(g.me?' · '+(g.me>0?'белыми':'чёрными'):'')+(n?' · '+n+' '+Coach.plural(n,'ход','хода','ходов'):'')+(g.acc!=null?' · точность '+g.acc+'%':'')),g.op?h('small',null,g.op):null,g.m?null:h('small',null,'Из прошлой версии: ходы не сохранились')),
     g.est?h('span',{class:'badge',title:'Оценка за партию'},'≈ '+g.est):null,g.m?h('span',{class:'arr','aria-hidden':'true'},'›'):null);}));}
 function historyView(){
   head('История матчей');
@@ -2658,7 +2860,7 @@ function graphLine(values,at,fn){var n=values.length;if(n<3)return null;
 function reviewView(id,at,back){return function(){
   var rec=byId(S.history,id);if(!rec||!rec.m){show(historyView,'history');return;}
   var M=replay(rec),n=M.length,k=-1,shown=null,mode='move',tok=0,vid=alive,timer=null,L=Chess.LEVELS[rec.lv],flip=rec.me<0;
-  var bb=boardBlock(function(side){return side===rec.me?'Ты':L.name+' ≈'+L.elo;}),sora=bubble(),status=h('div',{class:'status'}),moves=moveStrip(),graph=h('div'),jump=h('div');bb.B.el.classList.add('rev');
+  var bb=boardBlock(function(side){return side===rec.me?'Ты':rec.imp?'Соперник':L.name+' ≈'+L.elo;}),sora=bubble(),status=h('div',{class:'status'}),moves=moveStrip(),graph=h('div'),jump=h('div');bb.B.el.classList.add('rev');
   function an(j){var x=M[j];return x&&(x.ev&&x.ev.a||anCache[id+':'+j])||null;}
   function kind(j){var x=M[j];if(!x)return null;if(x.ev)return x.ev.k;if(x.book)return 'book';var a=an(j);return a?Coach.classify(new Chess.Pos(x.fen),x.uci,a,false).k:null;}
   function evalAt(j){if(j<0)return 0;var a=an(j);if(a)return a.playedScore*M[j].turn;var b=an(j+1);if(b)return b.bestScore*M[j+1].turn;
@@ -2690,7 +2892,7 @@ function reviewView(id,at,back){return function(){
       if(!a){out.push(explainNodes(ex),h('p',{class:'note'},'Разбираю ход…'));return out;}
       var w=Coach.why(p,x.uci,a.playedScore,a.playedLine),cl=Coach.classify(p,x.uci,a,c==='book');
       if(c==='brill')out.push(h('h4',null,'Почему это брильянт'),h('p',null,Coach.brillWhy(cl.sac)),explainNodes({pros:w.pros,cons:[]}));
-      else if(WHY[c]){out.push(reasonNodes(p,x.uci,a,c,demo));if(w.pros.length)out.push(h('p',{class:'note'},'Плюсы у хода есть, но они не перевешивают проблему:'),explainNodes({pros:w.pros,cons:[]}));}
+      else if(WHY[c]){out.push(reasonNodes(p,x.uci,a,c,demo),btn('Сыграть эту позицию заново против бота',function(){stop();startFromMoves(M.slice(0,k).map(function(y){return y.uci;}),rec.me,rec.op||'Позиция из партии','Тот же момент партии. Здесь ты сыграл '+ru(x.san)+', а лучше было '+ru(a.bestSan)+'. Найди хороший ход.',rec.lv);},'wide'));if(w.pros.length)out.push(h('p',{class:'note'},'Плюсы у хода есть, но они не перевешивают проблему:'),explainNodes({pros:w.pros,cons:[]}));}
       else out.push(h('p',null,(KIND_TEXT[c]||'')+(a.loss>15&&c!=='book'?' Потеря около '+(a.loss/100).toFixed(1)+' пешки.':'')),explainNodes({pros:w.pros,cons:w.cons}),h('p',null,w.summary));
       if(cl.bestSac&&x.uci!==a.best&&a.loss>20)out.push(h('p',{class:'k-brill'},'!! Здесь был брильянтовый ход. Нажми «Лучший ход».'));
     }else{

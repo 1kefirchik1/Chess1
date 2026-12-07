@@ -111,6 +111,8 @@ cat > $MAIN/AndroidManifest.xml <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -127,6 +129,11 @@ cat > $MAIN/AndroidManifest.xml <<'XML'
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <receiver android:name=".ReminderReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
 XML
@@ -149,6 +156,78 @@ cat > $MAIN/res/values/styles.xml <<'XML'
 </resources>
 XML
 
+cat > $MAIN/java/com/sora/chess/ReminderReceiver.java <<'JAVA'
+package com.sora.chess;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+import java.util.Calendar;
+
+/** Ежедневное напоминание о тренировке. */
+public class ReminderReceiver extends BroadcastReceiver {
+    static final String PREFS = "sora_reminder";
+    static final String CHANNEL = "sora_reminders";
+
+    static PendingIntent alarmIntent(Context c) {
+        Intent i = new Intent(c, ReminderReceiver.class);
+        i.setAction("com.sora.chess.REMIND");
+        return PendingIntent.getBroadcast(c, 1, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** hour от 0 до 23 включает напоминание, отрицательное число выключает. */
+    static void schedule(Context c, int hour, String text) {
+        SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        sp.edit().putInt("hour", hour).putString("text", text == null ? "" : text).apply();
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        am.cancel(alarmIntent(c));
+        if (hour < 0) return;
+        Calendar t = Calendar.getInstance();
+        t.set(Calendar.HOUR_OF_DAY, hour);
+        t.set(Calendar.MINUTE, 0);
+        t.set(Calendar.SECOND, 0);
+        t.set(Calendar.MILLISECOND, 0);
+        if (t.getTimeInMillis() <= System.currentTimeMillis()) t.add(Calendar.DAY_OF_YEAR, 1);
+        am.setInexactRepeating(AlarmManager.RTC_WAKEUP, t.getTimeInMillis(), AlarmManager.INTERVAL_DAY, alarmIntent(c));
+    }
+
+    @Override
+    public void onReceive(Context c, Intent intent) {
+        SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        int hour = sp.getInt("hour", -1);
+        if (hour < 0) return;
+        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
+            schedule(c, hour, sp.getString("text", ""));
+            return;
+        }
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Напоминания", NotificationManager.IMPORTANCE_DEFAULT));
+            b = new Notification.Builder(c, CHANNEL);
+        } else {
+            b = new Notification.Builder(c);
+        }
+        String text = sp.getString("text", "");
+        if (text.isEmpty()) text = "Время тренировки: задача дня и партия с ботом ждут.";
+        PendingIntent open = PendingIntent.getActivity(c, 2, new Intent(c, MainActivity.class),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        b.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("Обучение шахматам")
+                .setContentText(text).setContentIntent(open).setAutoCancel(true);
+        nm.notify(1, b.build());
+    }
+}
+JAVA
+
 cat > $MAIN/java/com/sora/chess/MainActivity.java <<'JAVA'
 package com.sora.chess;
 
@@ -158,7 +237,9 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -274,6 +355,18 @@ public class MainActivity extends Activity {
         }
 
         /** Запускает родной Stockfish. Возвращает false, если его нет в APK или он не стартовал. */
+        /** Ежедневное напоминание: час 0–23 включает, -1 выключает. */
+        @JavascriptInterface
+        public void reminderSet(final int hour, final String text) {
+            runOnUiThread(() -> {
+                if (hour >= 0 && Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7);
+                }
+                ReminderReceiver.schedule(MainActivity.this, hour, text);
+            });
+        }
+
         @JavascriptInterface
         public synchronized boolean engineStart() {
             engineStop();
